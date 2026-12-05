@@ -15,14 +15,20 @@ def columns_to_rows(rows, columns):
             for i in range(rows)]
 
 
-def multiply(left, right):
-    """Multiply rectangular row-major matrices over GF(2), checking shapes."""
+def multiply(left, right, right_width=None):
+    """Multiply rectangular row-major matrices over GF(2), checking shapes.
+
+    ``right_width`` preserves the column count when ``right`` has zero rows,
+    since an empty row-major matrix cannot encode its width by itself.
+    """
     if type(left) is not list or type(right) is not list:
         raise ValueError("matrices must be lists")
     inner = len(left[0]) if left else len(right)
     if any(type(row) is not list or len(row) != inner for row in left):
         raise ValueError("ragged left matrix")
-    width = len(right[0]) if right else 0
+    width = len(right[0]) if right else (0 if right_width is None else right_width)
+    if type(width) is not int or width < 0:
+        raise ValueError("invalid right matrix width")
     if any(type(row) is not list or len(row) != width for row in right):
         raise ValueError("ragged right matrix")
     if len(right) != inner:
@@ -52,6 +58,6 @@ def certificate_equations(rows, columns, packet):
     C = columns_to_rows(rank, packet['C'])
     L = columns_to_rows(rank, packet['L'])
     R = columns_to_rows(len(columns), packet['R'])
-    return (multiply(B, C) == A and
+    return (multiply(B, C, len(packet['C'])) == A and
             multiply(L, B) == identity(rank) and
             multiply(C, R) == identity(rank))
