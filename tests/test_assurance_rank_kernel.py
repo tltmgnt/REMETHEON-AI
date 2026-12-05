@@ -28,7 +28,6 @@ theorem assurance_rank_reference {m n r : Nat}
 #print axioms MathOS.RankCertificate.recover
 """
 
-
 @unittest.skipUnless(os.environ.get("MATHOS_MATHLIB_ROOT"), "pinned Mathlib unavailable")
 class RankKernelAssurance(unittest.TestCase):
     def run_source(self, source):
@@ -72,7 +71,8 @@ theorem assurance_sorry : False := by sorry
         p = self.run_source(source)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         for name in ("MathOS.Assurance.rank_image_equivalence",
-                     "MathOS.Assurance.rank_coordinate_unique"):
+                     "MathOS.Assurance.rank_coordinate_unique",
+                     "MathOS.Assurance.rank_eq_of_split_factorization"):
             _parse_axioms(p.stdout, name)
 
 
