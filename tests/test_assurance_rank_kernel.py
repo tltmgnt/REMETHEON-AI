@@ -28,7 +28,6 @@ theorem assurance_rank_reference {m n r : Nat}
 #print axioms MathOS.RankCertificate.recover
 """
 
-
 @unittest.skipUnless(os.environ.get("MATHOS_MATHLIB_ROOT"), "pinned Mathlib unavailable")
 class RankKernelAssurance(unittest.TestCase):
     def run_source(self, source):
@@ -44,14 +43,14 @@ class RankKernelAssurance(unittest.TestCase):
 
     def test_exact_named_reference_and_transitive_axioms(self):
         source = (ROOT / "formal/RankFactorization.lean").read_text(encoding="utf-8")
-        p = self.run_source(source + "\n" + REFERENCE)
+        p = self.run_source(source + "\\n" + REFERENCE)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         for name in ("assurance_rank_reference", "MathOS.RankCertificate.sound",
                      "MathOS.RankCertificate.recover"):
             _parse_axioms(p.stdout, name)
         # Same matrix dimensions, different proposition. The proof must not fit.
         wrong = REFERENCE.replace("A * R = B :=", "A * R = 0 :=")
-        self.assertNotEqual(self.run_source(source + "\n" + wrong).returncode, 0)
+        self.assertNotEqual(self.run_source(source + "\\n" + wrong).returncode, 0)
 
     def test_custom_axiom_and_sorry_are_not_accepted_as_evidence(self):
         source = """import Mathlib
@@ -72,7 +71,8 @@ theorem assurance_sorry : False := by sorry
         p = self.run_source(source)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         for name in ("MathOS.Assurance.rank_image_equivalence",
-                     "MathOS.Assurance.rank_coordinate_unique"):
+                     "MathOS.Assurance.rank_coordinate_unique",
+                     "MathOS.Assurance.rank_eq_of_split_factorization"):
             _parse_axioms(p.stdout, name)
 
 
