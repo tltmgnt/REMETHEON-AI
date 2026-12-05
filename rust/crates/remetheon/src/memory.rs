@@ -168,7 +168,7 @@ mod memory_tests {
   assert!(verify_ledger(&p).is_err());let _=fs::remove_file(&p);
  }
  #[test] fn concurrent_appends_preserve_a_single_verified_chain(){
-  let stamp=SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+  let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
   let p=std::env::temp_dir().join(format!("remetheon-ledger-concurrent-{}-{stamp}.jsonl",std::process::id()));
   let workers:Vec<_>=(0..8).map(|i|{
    let path=p.clone();
