@@ -85,7 +85,9 @@ struct Lock(PathBuf);
 impl Drop for Lock { fn drop(&mut self) { let _ = fs::remove_file(&self.0); } }
 fn acquire_lock(path: &Path) -> Result<Lock, String> {
     let lock = lock_path(path);
-    for _ in 0..80 {
+    // Eight concurrent writers can each perform a full ledger verification and fsync.
+    // Give queued writers a bounded 15s window rather than failing after only 2s.
+    for _ in 0..600 {
         match OpenOptions::new().write(true).create_new(true).open(&lock) {
             Ok(mut f) => { let guard = Lock(lock); writeln!(f, "pid={}", std::process::id()).map_err(|e| e.to_string())?; f.sync_all().map_err(|e| e.to_string())?; return Ok(guard); }
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => thread::sleep(Duration::from_millis(25)),
