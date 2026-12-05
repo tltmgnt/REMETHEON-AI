@@ -104,8 +104,12 @@
       "dependencies": [
         "evidence.digest"
       ],
-      "status": "port_in_progress",
-      "tests": [],
+      "status": "differential_tests_pending",
+      "tests": [
+        "rust/crates/remetheon/tests/efo_cli.rs",
+        "rust/crates/remetheon/tests/efo_lifecycle_cli.rs",
+        "rust/crates/remetheon/tests/efo_chain_contract.rs"
+      ],
       "acceptance": "Python/Rust round-trip fixtures and tamper, ordering, schema and falsification edge cases."
     },
     {
