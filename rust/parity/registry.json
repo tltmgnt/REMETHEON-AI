@@ -66,9 +66,11 @@
       "dependencies": [
         "contracts.core"
       ],
-      "status": "inventoried",
-      "tests": [],
-      "acceptance": "Provider-independent adapter contract, error mapping, timeout/retry policy and deterministic mock tests."
+      "status": "port_in_progress",
+      "tests": [
+        "rust/crates/remetheon/tests/model_adapter_contract.rs"
+      ],
+      "acceptance": "Provider-independent adapter contract, bounded connect/request timeouts, normalized response parsing, error mapping and deterministic mock tests; no credentials/network required for contract tests."
     },
     {
       "id": "evidence.digest",
