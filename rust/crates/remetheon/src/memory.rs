@@ -87,7 +87,7 @@ fn acquire_lock(path: &Path) -> Result<Lock, String> {
     let lock = lock_path(path);
     for _ in 0..80 {
         match OpenOptions::new().write(true).create_new(true).open(&lock) {
-            Ok(mut f) => { writeln!(f, "pid={}", std::process::id()).map_err(|e| e.to_string())?; f.sync_all().map_err(|e| e.to_string())?; return Ok(Lock(lock)); }
+            Ok(mut f) => { let guard = Lock(lock); writeln!(f, "pid={}", std::process::id()).map_err(|e| e.to_string())?; f.sync_all().map_err(|e| e.to_string())?; return Ok(guard); }
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => thread::sleep(Duration::from_millis(25)),
             Err(e) => return Err(e.to_string()),
         }
@@ -167,4 +167,19 @@ mod memory_tests {
   let mut s=fs::read_to_string(&p).unwrap();s=s.replace("recorded research observation","tampered observation");fs::write(&p,s).unwrap();
   assert!(verify_ledger(&p).is_err());let _=fs::remove_file(&p);
  }
+ #[test] fn concurrent_appends_preserve_a_single_verified_chain(){
+  let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+  let p=std::env::temp_dir().join(format!("remetheon-ledger-concurrent-{}-{stamp}.jsonl",std::process::id()));
+  let workers:Vec<_>=(0..8).map(|i|{
+   let path=p.clone();
+   std::thread::spawn(move||append_memory(&path,mem(&format!("parallel-{i}"),None),"2025-02-01T00:00:00Z").unwrap())
+  }).collect();
+  for worker in workers {worker.join().unwrap();}
+  let entries=verify_ledger(&p).unwrap();
+  assert_eq!(entries.len(),8);
+  assert!(entries.iter().enumerate().all(|(i,e)|e.sequence==(i+1) as u64));
+  assert!(!lock_path(&p).exists(),"lock file should be removed after all writers finish");
+  let _=fs::remove_file(&p);
+ }
+
 }
