@@ -127,6 +127,9 @@ on:
       - 'remetheon/memory/rank_factorization.py'
       - 'tests/test_rank_factorization.py'
       - 'formal/RankFactorization.lean'
+      - 'formal/assurance/RankRefinement.lean'
+      - 'tests/test_assurance_rank_kernel.py'
+      - '.github/workflows/mathlib-theorems.yml'
       - 'docs/portfolio/RANK_FACTORIZATION.md'
       - 'tests/test_kernel_higher_coherence.py'
       - 'docs/portfolio/KERNEL_HIGHER_COHERENCE.md'
@@ -678,6 +681,9 @@ jobs:
           cd "$RUNNER_TEMP/mathlib4"
           lake exe cache get
           echo "MATHOS_MATHLIB_ROOT=$RUNNER_TEMP/mathlib4" >> "$GITHUB_ENV"
+      - name: Replay split rank image refinement and axiom controls
+        run: python -m unittest discover -s tests -p 'test_assurance_rank_kernel.py' -v
+
       - name: Focused signed recurrence admission and replay regression
         run: PYTHONPATH=tests python -m unittest test_symbolic_infinite.SignedRecurrenceTests.test_actual_signed_restart -v
       - name: Replay integrated research acceleration contracts
