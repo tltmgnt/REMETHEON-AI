@@ -87,7 +87,7 @@ fn acquire_lock(path: &Path) -> Result<Lock, String> {
     let lock = lock_path(path);
     for _ in 0..80 {
         match OpenOptions::new().write(true).create_new(true).open(&lock) {
-            Ok(mut f) => { writeln!(f, "pid={}", std::process::id()).map_err(|e| e.to_string())?; f.sync_all().map_err(|e| e.to_string())?; return Ok(Lock(lock)); }
+            Ok(mut f) => { let guard = Lock(lock); writeln!(f, "pid={}", std::process::id()).map_err(|e| e.to_string())?; f.sync_all().map_err(|e| e.to_string())?; return Ok(guard); }
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => thread::sleep(Duration::from_millis(25)),
             Err(e) => return Err(e.to_string()),
         }
