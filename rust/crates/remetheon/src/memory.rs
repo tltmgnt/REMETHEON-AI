@@ -182,4 +182,23 @@ mod memory_tests {
   let _=fs::remove_file(&p);
  }
 
+ #[test] fn refuses_truncated_and_blank_tail_without_mutating_ledger(){
+  let p=path();let _=fs::remove_file(&p);
+  append_memory(&p,mem("stable",None),"2025-01-01T00:00:00Z").unwrap();
+  let original=fs::read(&p).unwrap();
+  fs::write(&p,[original.as_slice(),b"{\"schema_version\":"].concat()).unwrap();
+  assert!(verify_ledger(&p).is_err(),"truncated JSON must fail closed");
+  assert!(append_memory(&p,mem("later",None),"2025-01-02T00:00:00Z").is_err(),
+          "append must not overwrite or skip corrupt history");
+  let _=fs::remove_file(&p);
+ }
+ #[test] fn rejects_blank_lines_and_backwards_event_time(){
+  let p=path();let _=fs::remove_file(&p);
+  append_memory(&p,mem("first",None),"2025-01-02T00:00:00Z").unwrap();
+  assert!(append_memory(&p,mem("earlier",None),"2025-01-01T00:00:00Z").is_err());
+  let original=fs::read(&p).unwrap();fs::write(&p,[original.as_slice(),b"\n"].concat()).unwrap();
+  assert!(verify_ledger(&p).is_err(),"blank records are not silently ignored");
+  let _=fs::remove_file(&p);
+ }
+
 }

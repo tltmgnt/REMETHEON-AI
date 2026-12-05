@@ -145,8 +145,10 @@
       "dependencies": [
         "evidence.digest"
       ],
-      "status": "port_in_progress",
-      "tests": [],
+      "status": "differential_tests_pending",
+      "tests": [
+        "rust/crates/remetheon/src/memory.rs"
+      ],
       "acceptance": "Schema migration, append/revision, concurrency, corruption, recovery and cross-language fixtures."
     },
     {
