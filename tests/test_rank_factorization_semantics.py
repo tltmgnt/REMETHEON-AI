@@ -23,7 +23,7 @@ class GF2BitmaskReferenceTests(unittest.TestCase):
                                   for i in range(n)]
                     right_columns = [sum(right_rows[i][j] << i for i in range(n))
                                      for j in range(k)]
-                    expected = ref.multiply(left_rows, right_rows, right_columns=k)
+                    expected = ref.multiply(left_rows, right_rows)
                     actual_columns = packed._multiply(left_columns, right_columns)
                     self.assertEqual(ref.columns_to_rows(m, actual_columns), expected)
 

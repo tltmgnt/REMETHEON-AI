@@ -125,7 +125,9 @@ on:
       - 'remetheon/memory/kernel_type_adjunctions.py'
       - 'remetheon/memory/kernel_higher_coherence.py'
       - 'remetheon/memory/rank_factorization.py'
+      - 'remetheon/memory/gf2_bitmask_reference.py'
       - 'tests/test_rank_factorization.py'
+      - 'tests/test_rank_factorization_semantics.py'
       - 'formal/RankFactorization.lean'
       - 'formal/assurance/RankRefinement.lean'
       - 'tests/test_assurance_rank_kernel.py'
@@ -1776,6 +1778,8 @@ jobs:
           python-version: '3.11'
       - name: Verify split factorization regressions
         run: python -m unittest discover -s tests -p 'test_rank_factorization.py' -v
+      - name: Cross-check bit-mask operations against scalar GF(2) semantics
+        run: python -m unittest discover -s tests -p 'test_rank_factorization_semantics.py' -v
       - name: Install pinned Lean
         run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
@@ -1792,3 +1796,5 @@ jobs:
           echo "MATHOS_MATHLIB_ROOT=$RUNNER_TEMP/mathlib4" >> "$GITHUB_ENV"
       - name: Replay formal split identities and generated finite certificates
         run: python -m unittest discover -s tests -p 'test_rank_factorization.py' -v
+      - name: Replay independent scalar GF(2) bit-mask semantics
+        run: python -m unittest discover -s tests -p 'test_rank_factorization_semantics.py' -v
