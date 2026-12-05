@@ -49,7 +49,7 @@ class RemetheonBrandConsistencyTests(unittest.TestCase):
         hero = ROOT / "docs/brand/readme-hero.svg"
         node = ET.parse(hero).getroot()
         self.assertEqual(node.tag, "{http://www.w3.org/2000/svg}svg")
-        self.assertEqual(node.attrib["viewBox"], "0 0 960 872")
+        self.assertEqual(node.attrib["viewBox"], "0 0 1200 1780")
         text = " ".join(node.itertext())
         for label in (
             self.manifest["display_name"], self.manifest["descriptor"],
