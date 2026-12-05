@@ -127,8 +127,10 @@
       "dependencies": [
         "evidence.digest"
       ],
-      "status": "inventoried",
-      "tests": [],
+      "status": "differential_tests_pending",
+      "tests": [
+        "rust/crates/remetheon/tests/evidence_manifest_contract.rs"
+      ],
       "acceptance": "Parity for missing, malformed, stale, mismatched and valid evidence; fail-closed exit semantics."
     },
     {
