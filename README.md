@@ -87,7 +87,7 @@ Historical pre-feature candidate checks and installed-workspace observations are
 
 ## Learning curriculum
 
-The staged learning and implementation roadmap for agentic mathematical research is documented in the [Agentic Mathematical Research Curriculum](docs/curriculum/AGENTIC_MATHEMATICAL_RESEARCH.md), with a [machine-readable curriculum](docs/curriculum/agentic_mathematical_research.json). It is a roadmap, not a claim that all stages are implemented or independently validated.
+The staged learning and implementation roadmap for agentic mathematical research is documented in the [Agentic Mathematical Research Curriculum](docs/curriculum/AGENTIC_MATHEMATICAL_RESEARCH.md), with a [machine-readable curriculum](docs/curriculum/agentic_mathematical_research.json). The curriculum is a roadmap, not a claim that all stages are implemented or independently validated. A first offline tooling milestone now provides [research record validation and state-transition audit](docs/curriculum/IMPLEMENTATION_MVP.md), plus a finite benchmark accounting CLI; this is infrastructure, not an autonomous research agent.
 
 ## Research and mathematical assurance
 
