@@ -88,15 +88,17 @@ def validate_record(r):
         if not isinstance(a["sha256"],str) or not HEX.fullmatch(a["sha256"]): raise ValueError("artifact requires lowercase SHA-256")
     if not isinstance(r["events"],list) or len(r["events"])>10000: raise ValueError("invalid/bounded event history")
     prev="0"*64
-    status=None
+    status="hypothesis"
     for i,e in enumerate(r["events"]):
         if not isinstance(e,dict) or set(e)!={"seq","from","to","at","reason","prev_hash","hash"}: raise ValueError("invalid event fields")
         if e["seq"]!=i+1 or e["prev_hash"]!=prev: raise ValueError("event sequence or chain mismatch")
-        if e["to"] not in STATES or (i and e["from"]!=status) or (not i and e["from"] is not None): raise ValueError("event state chain mismatch")
+        if e["to"] not in STATES or e["from"]!=status or e["to"] not in TRANSITIONS.get(status,set()): raise ValueError("event state chain mismatch")
+        if not isinstance(e["reason"],str) or not e["reason"].strip(): raise ValueError("event reason required")
+        datetime.fromisoformat(e["at"].replace("Z","+00:00"))
         payload={k:e[k] for k in ("seq","from","to","at","reason","prev_hash")}
         if e["hash"]!=sha(canonical(payload)): raise ValueError("event hash mismatch")
         prev=e["hash"]; status=e["to"]
-    if r["event_head"]!=prev or (status is not None and status!=r["status"]): raise ValueError("record head/status mismatch")
+    if r["event_head"]!=prev or status!=r["status"]: raise ValueError("record head/status mismatch")
     if r["events"] and r["created_at"]>r["events"][0]["at"]: raise ValueError("event precedes creation timestamp")
     return {"valid":True,"status":r["status"],"events":len(r["events"]),"artifacts":len(r["artifacts"]),
             "event_chain_sha256":prev,"authority":"local-structure-only"}
