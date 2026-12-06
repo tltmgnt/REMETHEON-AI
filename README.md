@@ -85,6 +85,10 @@ The [ATGA-R repair architecture](docs/ATGA_REPAIR.md) connects dependency-gap di
 
 Historical pre-feature candidate checks and installed-workspace observations are separate. Matching evidence hashes do not prove provenance; even a complete review set only makes a release eligible for human decision. See the [security assurance protocol](docs/ATGA_SECURITY_ASSURANCE.md).
 
+## Learning curriculum
+
+The staged learning and implementation roadmap for agentic mathematical research is documented in the [Agentic Mathematical Research Curriculum](docs/curriculum/AGENTIC_MATHEMATICAL_RESEARCH.md), with a [machine-readable curriculum](docs/curriculum/agentic_mathematical_research.json). It is a roadmap, not a claim that all stages are implemented or independently validated.
+
 ## Research and mathematical assurance
 
 | Area | Documentation |

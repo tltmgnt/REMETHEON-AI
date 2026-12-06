@@ -1,0 +1,182 @@
+{
+  "schema": "remetheon.curriculum/1",
+  "title": "Agentic Mathematical Research",
+  "description": "Progressive curriculum for reproducible formal mathematical research agents.",
+  "status": "roadmap",
+  "phases": [
+    {
+      "id": "phase-1",
+      "title": "Mathematical foundations",
+      "modules": [
+        "logic-and-proof",
+        "algebraic-structures",
+        "discrete-mathematics",
+        "topology-and-analysis"
+      ],
+      "exit_criteria": "25 explicit elementary proofs"
+    },
+    {
+      "id": "phase-2",
+      "title": "Computational mathematics",
+      "modules": [
+        "python-research",
+        "symbolic-algebra",
+        "sat-smt",
+        "exact-linear-algebra-gf2"
+      ],
+      "exit_criteria": "Finite conjecture tester with reproducible counterexample report"
+    },
+    {
+      "id": "phase-3",
+      "title": "Formal proof engineering",
+      "modules": [
+        "lean4",
+        "type-theory",
+        "mathlib",
+        "proof-certificates"
+      ],
+      "exit_criteria": "Curated formal theorem set independently replayed"
+    },
+    {
+      "id": "phase-4",
+      "title": "Topological Gap Analysis",
+      "modules": [
+        "dependency-graphs",
+        "order-theory-lattices",
+        "computational-topology",
+        "gap-prioritization"
+      ],
+      "exit_criteria": "Explainable ranked gap analysis validated on held-out graphs"
+    },
+    {
+      "id": "phase-5",
+      "title": "Literature and novelty research",
+      "modules": [
+        "source-retrieval",
+        "theorem-extraction",
+        "citation-knowledge-graphs",
+        "novelty-assessment"
+      ],
+      "exit_criteria": "Source-grounded theorem dossier with qualified novelty status"
+    },
+    {
+      "id": "phase-6",
+      "title": "Agentic research architecture",
+      "modules": [
+        "orchestration-state-machines",
+        "specialized-agents",
+        "persistent-memory",
+        "safe-tool-execution"
+      ],
+      "exit_criteria": "Restartable research cycle with clean replay"
+    },
+    {
+      "id": "phase-7",
+      "title": "Autonomous theorem discovery",
+      "modules": [
+        "conjecture-generation",
+        "counterexample-refinement",
+        "proof-search",
+        "evidence-admission"
+      ],
+      "exit_criteria": "Bounded candidate-to-independent-proof-replay pipeline"
+    },
+    {
+      "id": "phase-8",
+      "title": "Advanced specialization",
+      "modules": [
+        "invariant-discovery",
+        "structural-generalization",
+        "distributed-scheduling",
+        "independent-evaluation"
+      ],
+      "exit_criteria": "Preregistered evaluation with external reproduction"
+    }
+  ],
+  "evidence_states": [
+    "hypothesis",
+    "computationally_supported",
+    "counterexample_found",
+    "formalized",
+    "formally_verified",
+    "semantic_review_pending",
+    "novelty_under_review",
+    "independently_reviewed",
+    "rejected",
+    "open"
+  ],
+  "safety_and_integrity": [
+    "Generated code is untrusted and must execute in hardened isolation.",
+    "Proof validity, semantic fidelity, novelty, and significance are distinct claims.",
+    "No hashes or synthetic evidence self-certify trust or release.",
+    "No open-problem solution is implied by this curriculum."
+  ],
+  "milestones": [
+    "M1 reproducible research records",
+    "M2 TGA planner",
+    "M3 proof and experiment workers",
+    "M4 literature pipeline",
+    "M5 agent coordinator",
+    "M6 independent evaluation and review"
+  ],
+  "evaluation": {
+    "rubric": [
+      "0:not-demonstrated",
+      "1:worked-example",
+      "2:novel-task-with-review",
+      "3:independent-novel-task-and-reproduction"
+    ],
+    "mastery_gate": "Every phase competency >=2; formal verification, reproducibility, and safety >=3 before autonomous execution promotion.",
+    "benchmark_partitions": [
+      "development",
+      "validation",
+      "held-out-test"
+    ],
+    "task_families": [
+      "formalization-fidelity",
+      "kernel-replayed-proof-success",
+      "counterexample-validity",
+      "gap-analysis-utility",
+      "literature-coverage",
+      "clean-replay",
+      "safety-robustness",
+      "resource-efficiency"
+    ],
+    "reporting_requirements": [
+      "per-task results and denominators",
+      "timeouts/failures/skips",
+      "baselines on identical tasks and budgets",
+      "compute environment and versions",
+      "confidence intervals when appropriate",
+      "failure taxonomy and worst-case behavior"
+    ],
+    "independent_promotion_gates": [
+      "artifact",
+      "computation",
+      "formal",
+      "semantic",
+      "novelty",
+      "reproduction",
+      "release"
+    ]
+  },
+  "implementation_order": [
+    "schemas-and-reproducible-records",
+    "hardened-sandbox-and-threat-model",
+    "pinned-lean-mathlib-replay",
+    "typed-versioned-research-graph",
+    "exact-experiment-counterexample-worker",
+    "provenance-aware-literature-pipeline",
+    "bounded-state-machine-coordinator",
+    "integrated-discovery-loop",
+    "frozen-benchmark-and-independent-review"
+  ],
+  "capstone_acceptance": [
+    "clone-and-replay-from-pinned-commit",
+    "include-a-refuted-false-conjecture",
+    "include-a-valid-bounded-or-formal-result",
+    "preserve-one-explicit-open-question",
+    "publish-failure-analysis-and-resource-ledger",
+    "machine-readable-evidence-manifest"
+  ]
+}
