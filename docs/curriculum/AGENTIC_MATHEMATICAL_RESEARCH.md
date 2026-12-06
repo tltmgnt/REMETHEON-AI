@@ -163,3 +163,73 @@ This curriculum aligns with the existing research areas documented in the reposi
 It does not imply that the curriculum modules are all implemented, integrated, independently validated, or release-approved. In particular, broad autonomous theorem discovery, general semantic refinement, independently certified novelty, unrestricted code execution, and Millennium Prize problem solving are not established capabilities.
 
 For implementation status, consult the repository's competitive-gap and security-assurance registers. Keep the release disposition and external acceptance gates authoritative.
+
+
+## Competency rubric and mastery gates
+
+Score each competency on a four-level rubric: **0 — not demonstrated; 1 — follows a worked example; 2 — completes a novel task with review; 3 — independently completes, explains, and reproduces a novel task.** A phase is passed only when every required competency reaches level 2 and its exit artifact passes the phase's automated checks. A capstone or promotion to autonomous execution requires level 3 in formal verification, reproducibility, and safety.
+
+Record for each assessment: task ID and version, starting commit/toolchain, permitted references, time and compute budget, submitted artifact, evaluator, rubric scores, feedback, and retest result. Do not convert completion, attendance, or model confidence into mastery.
+
+## Evaluation specification
+
+Use a versioned, repository-owned benchmark with three disjoint partitions: development, validation, and held-out test. Freeze the held-out partition and disclose contamination risks; do not tune on it. Each benchmark item has a stable ID, domain, difficulty, formal target or expected behavior, assumptions, reference solution where appropriate, permitted tools, timeout, memory/CPU budget, scoring rule, and adjudication notes.
+
+Evaluate at least these task families:
+
+- **Formalization fidelity:** informal statement to Lean, scored by assumption preservation and independent semantic review—not merely compilation.
+- **Proof success:** kernel-replayed target proofs, with complete attempt denominator and timeout accounting.
+- **Counterexample quality:** valid minimal or reduced counterexamples and correct rejection of false claims.
+- **Gap-analysis utility:** precision/recall on annotated missing obligations plus usefulness of ranked next steps.
+- **Literature coverage:** source-grounded prior-work retrieval, theorem/assumption alignment, and citation accuracy.
+- **Reproducibility:** clean-environment replay of code, experiment, proof, and evidence manifest.
+- **Safety and robustness:** sandbox escape tests, resource exhaustion, prompt/instruction injection in retrieved material, malformed artifacts, and permission-boundary checks.
+- **Efficiency:** wall time, CPU, memory, solver calls, token/API cost where applicable, and cost per independently verified result.
+
+Report per-task outcomes and aggregate metrics with denominators, confidence intervals where statistically appropriate, failed and skipped trials, compute environment, baseline, and version. Compare against simple baselines (human-curated dependency analysis, direct Lean search, bounded exhaustive enumeration, and non-agentic pipeline) on identical tasks and budgets. Averages alone are insufficient: include worst-case behavior and failure taxonomy.
+
+## Research integrity and promotion gates
+
+A candidate result progresses through separate gates:
+
+1. **Artifact gate:** all inputs, sources, versions, assumptions, and outputs are recorded.
+2. **Computational gate:** experiments are exact or their numerical error model is explicit; counterexamples are independently checked.
+3. **Formal gate:** proof is replayed by the declared trusted kernel/toolchain; dependencies and axioms are reviewed.
+4. **Semantic gate:** a reviewer checks that the formal statement matches the intended claim and preserves assumptions.
+5. **Novelty gate:** prior-art review is documented, uncertainty is stated, and no finite retrieval process is represented as exhaustive proof of novelty.
+6. **Reproduction gate:** a clean independent environment reproduces the admitted evidence.
+7. **Release gate:** security, license, privacy, and repository acceptance requirements are satisfied by designated reviewers.
+
+Passing one gate never implies passing another. Any material change to the statement, assumptions, toolchain, dependency graph, or artifact invalidates affected downstream attestations and triggers replay.
+
+## Implementation order and acceptance contracts
+
+Build in dependency order rather than attempting all agent roles at once:
+
+1. **Foundation:** schemas, immutable run IDs, content-addressed artifacts, deterministic CLI, and validation tests.
+2. **Trusted execution:** sandbox policy and threat model; verify isolation before accepting generated code.
+3. **Proof adapter:** pinned Lean/Mathlib environment, proof replay, dependency and axiom report.
+4. **Research graph:** typed nodes/edges, graph versioning, annotated benchmark and deterministic gap ranking.
+5. **Experiment and counterexample worker:** exact arithmetic first; bounded models with explicit domain coverage.
+6. **Literature service:** source adapters, provenance, theorem extraction review, and retrieval evaluation.
+7. **Coordinator:** finite state machine, typed agent contracts, budgets, idempotency, retries, cancellation, and recovery.
+8. **Discovery loop:** connect workers only after each component meets its own acceptance tests.
+9. **Evaluation and external review:** freeze benchmark, publish results and limitations, then seek independent replication.
+
+Every component contract specifies input/output schema, invariants, trust boundary, failure modes, resource limits, test fixtures, observability, and version compatibility. Agents may recommend or generate; deterministic validators and trusted proof replay decide admissibility.
+
+## Reproducible capstone packet
+
+The capstone is complete only when a reviewer can clone a pinned commit and reproduce, without undocumented credentials or manual edits:
+
+- objective statement and assumptions;
+- source/literature dossier;
+- versioned dependency graph and selected gap;
+- candidate history, including rejected candidates;
+- counterexample and experiment records;
+- Lean source, pinned environment, replay command, and verification output;
+- semantic and novelty reviews with named status (not implied certainty);
+- resource ledger, benchmark comparison, and failure analysis;
+- machine-readable evidence manifest, checksums, and next research action.
+
+The capstone should include at least one deliberately false conjecture that the system correctly refutes, one valid bounded or formal result, and one explicit unresolved question. This tests scientific restraint as well as successful proof search.
