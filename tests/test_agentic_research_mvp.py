@@ -20,7 +20,7 @@ class RecordTests(unittest.TestCase):
             p=Path(d)/"x.json";p.write_text('{"x":1,"x":2}')
             with self.assertRaises(ValueError):m.load(p)
     def test_event_tamper_detected(self):
-        r=self.record();payload={"seq":1,"from":None,"to":"formalized","at":"2026-01-01T00:00:00+00:00","reason":"test","prev_hash":"0"*64}
+        r=self.record();payload={"seq":1,"from":"hypothesis","to":"formalized","at":"2026-01-01T00:00:00+00:00","reason":"test","prev_hash":"0"*64}
         e={**payload,"hash":m.sha(m.canonical(payload))};r["events"]=[e];r["event_head"]=e["hash"];r["status"]="formalized"
         self.assertTrue(m.validate_record(r)["valid"]);r["events"][0]["reason"]="tampered"
         with self.assertRaises(ValueError):m.validate_record(r)
@@ -37,4 +37,17 @@ class RecordTests(unittest.TestCase):
             p=Path(d)/"b.json";p.write_text(json.dumps(b))
             class A:manifest=str(p);results=""
             with self.assertRaises(ValueError):m.benchmark(A())
+    def test_benchmark_counts_missing_and_failure(self):
+        b={"schema":m.BENCH_SCHEMA,"benchmark_id":"b2","partition":"held-out-test","tuned_on":["development"],"tasks":[{"id":"q1","expected":"verified"},{"id":"q2","expected":"refuted"},{"id":"q3","expected":"verified"}]}
+        r={"benchmark_id":"b2","system":"test-system","runs":[{"task_id":"q1","outcome":"verified"},{"task_id":"q2","outcome":"failed"}]}
+        with tempfile.TemporaryDirectory() as d:
+            bp=Path(d)/"b.json";rp=Path(d)/"r.json";bp.write_text(json.dumps(b));rp.write_text(json.dumps(r))
+            class A:manifest=str(bp);results=str(rp)
+            # Capture CLI JSON through a redirected stdout stream.
+            import contextlib,io
+            out=io.StringIO()
+            with contextlib.redirect_stdout(out):m.benchmark(A())
+            report=json.loads(out.getvalue())
+            self.assertEqual(report["correct"],1);self.assertEqual(report["n"],3)
+            self.assertEqual(report["counts"]["unattempted"],1);self.assertEqual(report["counts"]["failed"],1)
 if __name__=="__main__":unittest.main()
