@@ -56,7 +56,9 @@ def load(path):
 def safe_write_new(path, obj):
     p=Path(path)
     if p.exists() or p.is_symlink(): raise ValueError("refusing to overwrite existing output")
-    if not p.parent.is_dir() or p.parent.is_symlink(): raise ValueError("output parent must be an existing, non-symlink directory")
+    if not p.parent.is_dir(): raise ValueError("output parent must be an existing directory")
+    if any(parent.is_symlink() for parent in (p.parent, *p.parent.parents)):
+        raise ValueError("symlink in output directory ancestry")
     data=canonical(obj)+b"\n"
     fd,tmp=tempfile.mkstemp(prefix=".research-record-",dir=p.parent)
     try:
@@ -127,6 +129,7 @@ def transition(args):
     # Atomic replacement; refuse symlinks and keep a backup-free single-file ledger.
     p=Path(args.record)
     if p.is_symlink() or not p.is_file(): raise ValueError("record path must remain a regular non-symlink file")
+    if any(parent.is_symlink() for parent in (p.parent, *p.parent.parents)): raise ValueError("symlink in record directory ancestry")
     fd,tmp=tempfile.mkstemp(prefix=".research-update-",dir=p.parent)
     try:
         with os.fdopen(fd,"wb") as f:f.write(canonical(r)+b"\n");f.flush();os.fsync(f.fileno())
