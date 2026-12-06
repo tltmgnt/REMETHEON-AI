@@ -178,5 +178,23 @@
     "preserve-one-explicit-open-question",
     "publish-failure-analysis-and-resource-ledger",
     "machine-readable-evidence-manifest"
-  ]
+  ],
+  "implemented_mvp": {
+    "status": "partial-foundation",
+    "components": [
+      "offline research record initialization and strict validation",
+      "explicit evidence-state transition policy",
+      "SHA-256 event-chain integrity check",
+      "finite benchmark outcome accounting with declared partition leakage guard"
+    ],
+    "entrypoint": "python scripts/agentic_research_mvp.py",
+    "tests": "python tests/test_agentic_research_mvp.py",
+    "documentation": "docs/curriculum/IMPLEMENTATION_MVP.md",
+    "limitations": [
+      "not an autonomous agent",
+      "no mathematical or semantic certification",
+      "no proof worker, literature agent, TGA planner, or sandbox in this milestone",
+      "benchmark leakage guard is declarative and cannot establish absence of contamination"
+    ]
+  }
 }
