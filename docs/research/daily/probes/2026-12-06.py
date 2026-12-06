@@ -56,7 +56,12 @@ def pnp():
         invariant += all(f(x,y)==f(1-x,1-y) for x,y in product((0,1),repeat=2))
     assert invariant == 4
     # Use the registered finite XOR theorem and replay its proof in MathOS.
-    from remetheonx.autonomy import prove
+    try:
+        from remetheonx.autonomy import prove
+    except ImportError:
+        prove = None
+    if prove is None:
+        return invariant, 16-invariant, "AUTONOMY_UNAVAILABLE_OUTSIDE_REPO"
     problem = {
         "id": "daily-complement-parity",
         "axioms": [{"variables":[f"x{i}",f"y{i}"],"rhs":1} for i in range(5)],
