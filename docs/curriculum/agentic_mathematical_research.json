@@ -118,5 +118,65 @@
     "M4 literature pipeline",
     "M5 agent coordinator",
     "M6 independent evaluation and review"
+  ],
+  "evaluation": {
+    "rubric": [
+      "0:not-demonstrated",
+      "1:worked-example",
+      "2:novel-task-with-review",
+      "3:independent-novel-task-and-reproduction"
+    ],
+    "mastery_gate": "Every phase competency >=2; formal verification, reproducibility, and safety >=3 before autonomous execution promotion.",
+    "benchmark_partitions": [
+      "development",
+      "validation",
+      "held-out-test"
+    ],
+    "task_families": [
+      "formalization-fidelity",
+      "kernel-replayed-proof-success",
+      "counterexample-validity",
+      "gap-analysis-utility",
+      "literature-coverage",
+      "clean-replay",
+      "safety-robustness",
+      "resource-efficiency"
+    ],
+    "reporting_requirements": [
+      "per-task results and denominators",
+      "timeouts/failures/skips",
+      "baselines on identical tasks and budgets",
+      "compute environment and versions",
+      "confidence intervals when appropriate",
+      "failure taxonomy and worst-case behavior"
+    ],
+    "independent_promotion_gates": [
+      "artifact",
+      "computation",
+      "formal",
+      "semantic",
+      "novelty",
+      "reproduction",
+      "release"
+    ]
+  },
+  "implementation_order": [
+    "schemas-and-reproducible-records",
+    "hardened-sandbox-and-threat-model",
+    "pinned-lean-mathlib-replay",
+    "typed-versioned-research-graph",
+    "exact-experiment-counterexample-worker",
+    "provenance-aware-literature-pipeline",
+    "bounded-state-machine-coordinator",
+    "integrated-discovery-loop",
+    "frozen-benchmark-and-independent-review"
+  ],
+  "capstone_acceptance": [
+    "clone-and-replay-from-pinned-commit",
+    "include-a-refuted-false-conjecture",
+    "include-a-valid-bounded-or-formal-result",
+    "preserve-one-explicit-open-question",
+    "publish-failure-analysis-and-resource-ledger",
+    "machine-readable-evidence-manifest"
   ]
 }
