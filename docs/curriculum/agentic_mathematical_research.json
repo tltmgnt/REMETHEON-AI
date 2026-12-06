@@ -1,0 +1,122 @@
+{
+  "schema": "remetheon.curriculum/1",
+  "title": "Agentic Mathematical Research",
+  "description": "Progressive curriculum for reproducible formal mathematical research agents.",
+  "status": "roadmap",
+  "phases": [
+    {
+      "id": "phase-1",
+      "title": "Mathematical foundations",
+      "modules": [
+        "logic-and-proof",
+        "algebraic-structures",
+        "discrete-mathematics",
+        "topology-and-analysis"
+      ],
+      "exit_criteria": "25 explicit elementary proofs"
+    },
+    {
+      "id": "phase-2",
+      "title": "Computational mathematics",
+      "modules": [
+        "python-research",
+        "symbolic-algebra",
+        "sat-smt",
+        "exact-linear-algebra-gf2"
+      ],
+      "exit_criteria": "Finite conjecture tester with reproducible counterexample report"
+    },
+    {
+      "id": "phase-3",
+      "title": "Formal proof engineering",
+      "modules": [
+        "lean4",
+        "type-theory",
+        "mathlib",
+        "proof-certificates"
+      ],
+      "exit_criteria": "Curated formal theorem set independently replayed"
+    },
+    {
+      "id": "phase-4",
+      "title": "Topological Gap Analysis",
+      "modules": [
+        "dependency-graphs",
+        "order-theory-lattices",
+        "computational-topology",
+        "gap-prioritization"
+      ],
+      "exit_criteria": "Explainable ranked gap analysis validated on held-out graphs"
+    },
+    {
+      "id": "phase-5",
+      "title": "Literature and novelty research",
+      "modules": [
+        "source-retrieval",
+        "theorem-extraction",
+        "citation-knowledge-graphs",
+        "novelty-assessment"
+      ],
+      "exit_criteria": "Source-grounded theorem dossier with qualified novelty status"
+    },
+    {
+      "id": "phase-6",
+      "title": "Agentic research architecture",
+      "modules": [
+        "orchestration-state-machines",
+        "specialized-agents",
+        "persistent-memory",
+        "safe-tool-execution"
+      ],
+      "exit_criteria": "Restartable research cycle with clean replay"
+    },
+    {
+      "id": "phase-7",
+      "title": "Autonomous theorem discovery",
+      "modules": [
+        "conjecture-generation",
+        "counterexample-refinement",
+        "proof-search",
+        "evidence-admission"
+      ],
+      "exit_criteria": "Bounded candidate-to-independent-proof-replay pipeline"
+    },
+    {
+      "id": "phase-8",
+      "title": "Advanced specialization",
+      "modules": [
+        "invariant-discovery",
+        "structural-generalization",
+        "distributed-scheduling",
+        "independent-evaluation"
+      ],
+      "exit_criteria": "Preregistered evaluation with external reproduction"
+    }
+  ],
+  "evidence_states": [
+    "hypothesis",
+    "computationally_supported",
+    "counterexample_found",
+    "formalized",
+    "formally_verified",
+    "semantic_review_pending",
+    "novelty_under_review",
+    "independently_reviewed",
+    "rejected",
+    "open"
+  ],
+  "safety_and_integrity": [
+    "Generated code is untrusted and must execute in hardened isolation.",
+    "Proof validity, semantic fidelity, novelty, and significance are distinct claims.",
+    "No hashes or synthetic evidence self-certify trust or release.",
+    "No open-problem solution is implied by this curriculum."
+  ],
+  "milestones": [
+    "M1 reproducible research records",
+    "M2 TGA planner",
+    "M3 proof and experiment workers",
+    "M4 literature pipeline",
+    "M5 agent coordinator",
+    "M6 independent evaluation and review"
+  ]
+}
