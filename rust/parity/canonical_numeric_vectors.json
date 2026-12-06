@@ -1,0 +1,21 @@
+[
+  {"name":"integer-negative-zero","input":"-0","canonical":"0"},
+  {"name":"integer-u64-max","input":"18446744073709551615","canonical":"18446744073709551615"},
+  {"name":"integer-beyond-u64","input":"18446744073709551616","canonical":"18446744073709551616"},
+  {"name":"integer-beyond-i64","input":"-9223372036854775809","canonical":"-9223372036854775809"},
+  {"name":"float-integral","input":"1.0","canonical":"1"},
+  {"name":"float-exponent-one","input":"1e0","canonical":"1"},
+  {"name":"float-negative-zero","input":"-0.0","canonical":"0"},
+  {"name":"float-jcs-lower-decimal-bound","input":"0.000001","canonical":"0.000001"},
+  {"name":"float-below-decimal-bound","input":"1e-7","canonical":"1e-7"},
+  {"name":"float-upper-decimal-bound","input":"1e20","canonical":"100000000000000000000"},
+  {"name":"float-above-decimal-bound","input":"1e21","canonical":"1e+21"},
+  {"name":"float-exponent-negative","input":"1e-9","canonical":"1e-9"},
+  {"name":"float-exponent-positive","input":"1e+30","canonical":"1e+30"},
+  {"name":"float-smallest-subnormal","input":"5e-324","canonical":"5e-324"},
+  {"name":"float-largest-finite","input":"1.7976931348623157e308","canonical":"1.7976931348623157e+308"},
+  {"name":"reject-nan","input":"NaN","error":"non_json_constant"},
+  {"name":"reject-positive-infinity","input":"Infinity","error":"non_json_constant"},
+  {"name":"reject-negative-infinity","input":"-Infinity","error":"non_json_constant"},
+  {"name":"reject-overflowing-float","input":"1e400","error":"non_finite_binary64"}
+]
