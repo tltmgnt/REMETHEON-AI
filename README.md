@@ -166,3 +166,8 @@ The canonical repository is [tltmgnt/REMETHEON-AI](https://github.com/tltmgnt/RE
 See [contribution guidelines](CONTRIBUTING.md), [publication readiness](docs/PUBLICATION_READINESS.md), and the [Apache License 2.0](LICENSE). Third-party material may have separate terms. No trademark registration or independent legal clearance is claimed.
 
 The bounded finite XOR research engine is available through `python -m remetheonx.autonomy`; its results apply only to the registered finite systems and do not establish global novelty or proof of open problems.
+
+
+## TOPOS research-intake adapter
+
+TOPOS research intake now has an initial, versioned adapter into REMETHEON's existing MathOS verification queue. It records claims, assumptions, hypotheses, evidence references, counterexamples and proof obligations without treating agent output or evidence hashes as proof. Explicit native theorem/domain targets are routed to the existing verification paths; native replay remains the authority. See [TOPOS × REMETHEON integration](docs/portfolio/TOPOS_REMETHEON_INTEGRATION.md). This is an intake foundation, not yet end-to-end execution of all six TOPOS agents; release status remains **HOLD**.
