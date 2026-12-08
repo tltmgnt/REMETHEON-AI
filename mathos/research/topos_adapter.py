@@ -112,3 +112,73 @@ def submit_verification(queue, packet, target):
     return {"packet_id": packet["packet_id"], "verification_job": queued,
             "assurance": "pending_native_replay",
             "research_disposition": packet["disposition"]}
+
+
+def ingest_topos_report(report, *, queue=None, verification_target=None):
+    """Convert one completed TOPOS report into REMETHEON's six-stage handoff.
+
+    The report's model outputs are schema-checked by the workflow state
+    machine. Evidence remains unverified and no native verification target is
+    inferred from natural language. If queue/target are supplied together,
+    only that explicit native target is enqueued.
+    """
+    if type(report) is not dict:
+        raise ValueError("TOPOS report must be an object")
+    required = {"claim", "domain", "formalization", "hypotheses",
+                "evidence_assessment", "falsification", "independent_audit", "verdict"}
+    if not required <= set(report):
+        raise ValueError("TOPOS report is missing specialist outputs")
+    formal = report["formalization"]
+    hypotheses = report["hypotheses"]
+    assessment = report["evidence_assessment"]
+    falsification = report["falsification"]
+    if type(formal) is not dict or type(hypotheses) is not dict or type(assessment) is not dict:
+        raise ValueError("invalid TOPOS specialist output")
+    evidence = []
+    for index, item in enumerate(assessment.get("evidence", [])):
+        if type(item) is not dict:
+            raise ValueError("invalid TOPOS evidence item")
+        evidence.append({
+            "locator": item.get("source") or f"topos-report://evidence/{index}",
+            "description": item.get("statement", ""),
+            "provenance": "unverified",
+            "sha256": None,
+        })
+    hypothesis_summaries = [
+        f'{item.get("name", "unnamed")}: {item.get("explanation", "")}'
+        for item in hypotheses.get("hypotheses", [])
+        if type(item) is dict
+    ]
+    packet = create_packet(
+        claim=report["claim"],
+        domain=report["domain"],
+        assumptions=formal.get("assumptions", []),
+        hypotheses=hypothesis_summaries,
+        evidence=evidence,
+        counterexamples=falsification.get("potential_counterexamples", []),
+        proof_obligations=[formal.get("operational_test", "")]
+        if formal.get("operational_test") else [],
+    )
+
+    # Import lazily so packet validation remains usable without workflow imports.
+    from mathos.research.topos_workflow import (
+        STAGES, advance, disposition, start_run,
+    )
+    artifacts = [
+        formal, hypotheses, assessment, falsification,
+        report["independent_audit"], report["verdict"],
+    ]
+    run = start_run(packet)
+    for stage, artifact in zip(STAGES, artifacts):
+        run = advance(run, stage, artifact)
+    result = {
+        "packet": packet,
+        "workflow": run,
+        "disposition": disposition(run),
+        "verification": None,
+    }
+    if (queue is None) != (verification_target is None):
+        raise ValueError("queue and explicit verification_target must be supplied together")
+    if queue is not None:
+        result["verification"] = submit_verification(queue, packet, verification_target)
+    return result
