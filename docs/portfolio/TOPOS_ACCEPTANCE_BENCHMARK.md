@@ -15,13 +15,16 @@ ground-truth labels, or invoke Lean/MathOS verification.
   "domain": "number_theory",
   "expected_status": "supported",
   "expected_counterexamples": [],
-  "label_notes": "Manually reviewed finite claim; no generalization implied.",
+  "label_notes": "Finite claim; no generalization implied.",
+  "label_status": "reviewed",
   "native_verification_required": true
 }
 ```
 
 Expected dispositions and counterexamples must be independently reviewed
-before inclusion in a benchmark set. A case ID identifies a fixed labelled
+before inclusion in a benchmark set. The case schema requires
+`label_status: "reviewed"`; provisional or draft labels are rejected by the
+evaluator rather than silently counted as ground truth. A case ID identifies a fixed labelled
 claim; changing its wording or labels should be treated as a new reviewed case.
 The evaluator normalizes case and whitespace only for counterexample matching.
 It does not attempt semantic equivalence.
