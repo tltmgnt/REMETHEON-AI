@@ -78,8 +78,12 @@ class ToposReportBridgeTests(unittest.TestCase):
             queue.close()
 
     def test_never_infers_verification_target_from_claim(self):
-        with self.assertRaises(ValueError):
-            ingest_topos_report(REPORT, queue=UnifiedResearch(":memory:"))
+        queue = UnifiedResearch(":memory:")
+        try:
+            with self.assertRaises(ValueError):
+                ingest_topos_report(REPORT, queue=queue)
+        finally:
+            queue.close()
 
 
 if __name__ == "__main__":
