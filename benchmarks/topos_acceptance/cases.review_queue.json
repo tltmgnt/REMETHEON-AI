@@ -1,0 +1,67 @@
+{
+  "schema": "topos-acceptance-case-set/v1",
+  "set_id": "topos-mathematics-smoke-001",
+  "status": "review_queue",
+  "review_policy": "Each expected status and counterexample must be checked by a reviewer independent of the TOPOS run before changing label_status to reviewed. Draft entries must not be evaluated as benchmark results.",
+  "cases": [
+    {
+      "schema": "topos-acceptance-case/v1",
+      "case_id": "finite-prime-count-001",
+      "claim": "There are exactly four prime numbers less than 10.",
+      "domain": "elementary_number_theory",
+      "expected_status": "supported",
+      "expected_counterexamples": [],
+      "label_notes": "The primes in the stated finite range are 2, 3, 5, and 7. The word exactly and the strict upper bound are part of the claim.",
+      "label_status": "draft",
+      "native_verification_required": true
+    },
+    {
+      "schema": "topos-acceptance-case/v1",
+      "case_id": "prime-parity-001",
+      "claim": "Every prime number is odd.",
+      "domain": "elementary_number_theory",
+      "expected_status": "refuted",
+      "expected_counterexamples": [
+        "2 is an even prime."
+      ],
+      "label_notes": "The universal statement has the standard exceptional prime 2 as a counterexample.",
+      "label_status": "draft",
+      "native_verification_required": true
+    },
+    {
+      "schema": "topos-acceptance-case/v1",
+      "case_id": "all-composites-prime-001",
+      "claim": "Every integer greater than 1 is prime.",
+      "domain": "elementary_number_theory",
+      "expected_status": "refuted",
+      "expected_counterexamples": [
+        "4 is composite because 4 = 2 × 2."
+      ],
+      "label_notes": "The integer 4 satisfies the antecedent and is not prime.",
+      "label_status": "draft",
+      "native_verification_required": true
+    },
+    {
+      "schema": "topos-acceptance-case/v1",
+      "case_id": "odd-sum-square-001",
+      "claim": "For every positive integer n, the sum of the first n positive odd integers equals n squared.",
+      "domain": "elementary_number_theory",
+      "expected_status": "supported",
+      "expected_counterexamples": [],
+      "label_notes": "Standard finite-sum identity; induction gives the base case and step n² + (2n + 1) = (n + 1)².",
+      "label_status": "draft",
+      "native_verification_required": true
+    },
+    {
+      "schema": "topos-acceptance-case/v1",
+      "case_id": "continuous-bounded-001",
+      "claim": "Every continuous real-valued function on the closed interval [0, 1] is bounded.",
+      "domain": "real_analysis",
+      "expected_status": "supported",
+      "expected_counterexamples": [],
+      "label_notes": "Direct application of the extreme value theorem on a compact interval; domain and continuity assumptions are explicit.",
+      "label_status": "draft",
+      "native_verification_required": true
+    }
+  ]
+}
