@@ -67,6 +67,10 @@ class ToposBenchmarkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             summarize([])
 
+    def test_draft_case_cannot_be_scored_as_ground_truth(self):
+        with self.assertRaisesRegex(ValueError, "independent reviewed labels"):
+            validate_case({**case(), "label_status": "draft"})
+
 
 if __name__ == "__main__":
     unittest.main()
