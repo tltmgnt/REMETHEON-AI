@@ -12,11 +12,12 @@ def completed_run():
     packet = create_packet(claim="A implies A", domain="logic")
     run = start_run(packet)
     artifacts = [
-        {"claim": "A implies A", "scope": "propositional logic", "terms": [],
+        {"normalized_claim": "A implies A", "scope": "propositional logic", "key_terms": [],
          "assumptions": [], "operational_test": "construct identity proof"},
         {"hypotheses": [{"name": "identity", "explanation": "reflexivity",
-                         "prediction": "always holds"}],
-         "discriminating_observations": ["truth table"], "missing_alternatives": []},
+                         "predictions": ["always holds"],
+                         "discriminating_observations": ["truth table"]}],
+         "missing_alternatives": []},
         {"evidence": [], "evidence_gaps": [], "assessment": "no external evidence required"},
         {"potential_counterexamples": [], "failure_modes": [],
          "strongest_challenge": "none identified", "tests_that_could_disconfirm": []},
@@ -52,7 +53,7 @@ class ToposWorkflowPersistenceTests(unittest.TestCase):
         run = start_run(packet)
         self.store.save(run)
         advanced = advance(run, STAGES[0], {
-            "claim": "A implies A", "scope": "logic", "terms": [],
+            "normalized_claim": "A implies A", "scope": "logic", "key_terms": [],
             "assumptions": [], "operational_test": "identity",
         })
         self.store.save(advanced)
