@@ -173,3 +173,8 @@ The bounded finite XOR research engine is available through `python -m remetheon
 TOPOS research intake now has an initial, versioned adapter into REMETHEON's existing MathOS verification queue. It records claims, assumptions, hypotheses, evidence references, counterexamples and proof obligations without treating agent output or evidence hashes as proof. Explicit native theorem/domain targets are routed to the existing verification paths; native replay remains the authority. See [TOPOS × REMETHEON integration](docs/portfolio/TOPOS_REMETHEON_INTEGRATION.md). This is an intake foundation, not yet end-to-end execution of all six TOPOS agents; release status remains **HOLD**.
 
 The six-specialist handoff protocol validates Formalizer, Hypothesis Builder, Evidence Analyst, Falsifier, Auditor and Referee outputs in order, preserves a hash-linked transcript, and labels conclusions `agent_analysis_only` pending native verification. It is a typed orchestration boundary, not yet a live model runtime. See [integration documentation](docs/portfolio/TOPOS_REMETHEON_INTEGRATION.md).
+
+
+### TOPOS acceptance benchmark
+
+The initial label-driven smoke evaluator and case contract are documented in [`docs/portfolio/TOPOS_ACCEPTANCE_BENCHMARK.md`](docs/portfolio/TOPOS_ACCEPTANCE_BENCHMARK.md). It reports only explicit labelled-case agreement, abstention, and exact normalized counterexample recall. It does not execute agents, create labels, establish accuracy, or replace native verification. Focused tests: `python -m unittest tests.test_topos_benchmark -v`.
