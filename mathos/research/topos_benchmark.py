@@ -1,4 +1,3 @@
-"use strict";
 """Transparent, label-driven acceptance metrics for TOPOS handoff runs.
 
 This is a smoke-acceptance evaluator, not a model-accuracy claim. Expected
@@ -66,6 +65,8 @@ def evaluate_case(case, result):
         raise ValueError("TOPOS result must retain agent_analysis_only assurance")
     if type(result["native_verification_required"]) is not bool:
         raise ValueError("native verification flag must be boolean")
+    if result["native_verification_required"] != case["native_verification_required"]:
+        raise ValueError("native verification requirement differs from labelled case")
 
     expected = {normalize_finding(x) for x in case["expected_counterexamples"]}
     found = {normalize_finding(x) for x in result["counterexamples"]}
@@ -86,6 +87,7 @@ def summarize(evaluations):
     """Aggregate explicit case-level measurements; no hidden weighting."""
     if type(evaluations) is not list or not evaluations:
         raise ValueError("at least one evaluated case is required")
+    seen = set()
     for item in evaluations:
         if type(item) is not dict or set(item) != {
             "case_id", "disposition_match", "abstained", "expected_counterexamples",
@@ -93,6 +95,18 @@ def summarize(evaluations):
             "assurance", "native_verification_required"
         }:
             raise ValueError("invalid case evaluation")
+        _text(item["case_id"], "case_id", maximum=160)
+        if item["case_id"] in seen:
+            raise ValueError("duplicate case evaluation")
+        seen.add(item["case_id"])
+        if type(item["disposition_match"]) is not bool or type(item["abstained"]) is not bool:
+            raise ValueError("invalid boolean evaluation metric")
+        if type(item["expected_counterexamples"]) is not int or type(item["discovered_counterexamples"]) is not int:
+            raise ValueError("invalid counterexample counts")
+        if not 0 <= item["discovered_counterexamples"] <= item["expected_counterexamples"]:
+            raise ValueError("invalid discovered counterexample count")
+        if item["confidence"] not in {"low", "moderate", "high"} or item["assurance"] != "agent_analysis_only" or type(item["native_verification_required"]) is not bool:
+            raise ValueError("invalid evaluation metadata")
     total = len(evaluations)
     expected = sum(item["expected_counterexamples"] for item in evaluations)
     discovered = sum(item["discovered_counterexamples"] for item in evaluations)
