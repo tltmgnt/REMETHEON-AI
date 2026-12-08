@@ -31,7 +31,7 @@ def normalize_finding(value):
 
 def validate_case(case):
     expected = {"schema", "case_id", "claim", "domain", "expected_status",
-                "expected_counterexamples", "label_notes", "native_verification_required"}
+                "expected_counterexamples", "label_notes", "label_status", "native_verification_required"}
     if type(case) is not dict or set(case) != expected or case["schema"] != SCHEMA:
         raise ValueError("invalid acceptance case envelope")
     _text(case["case_id"], "case_id", maximum=160)
@@ -41,6 +41,8 @@ def validate_case(case):
         raise ValueError("invalid expected_status")
     _items(case["expected_counterexamples"], "expected counterexample")
     _text(case["label_notes"], "label_notes")
+    if case["label_status"] != "reviewed":
+        raise ValueError("benchmark cases require independent reviewed labels")
     if type(case["native_verification_required"]) is not bool:
         raise ValueError("native_verification_required must be boolean")
     return case
