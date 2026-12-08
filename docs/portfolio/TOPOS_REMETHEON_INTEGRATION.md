@@ -49,3 +49,27 @@ This initial adapter is an intake and routing foundation. It does not claim
 end-to-end TOPOS agent execution, general theorem proving, independent source
 authentication, benchmark improvement or release readiness. Existing
 REMETHEON release governance and HOLD status are unchanged.
+
+## Six-specialist handoff protocol
+
+`mathos.research.topos_workflow` now defines a strict, ordered handoff for the
+six TOPOS specialist outputs:
+
+1. Formalizer — normalized claim, scope, terms, assumptions and operational test.
+2. Hypothesis Builder — competing hypotheses, predictions and discriminating observations.
+3. Evidence Analyst — evidence assessments, reliability labels, caveats and gaps.
+4. Falsifier — counterexamples, failure modes and disconfirming tests.
+5. Independent Auditor — unsupported conclusions, hidden assumptions and reasoning gaps.
+6. Referee — calibrated supported/refuted/inconclusive/abstain disposition.
+
+The module validates each role's exact output shape, rejects out-of-order stages,
+and records a hash-linked transcript. The auditor's input view is assembled
+before any referee verdict exists. The final disposition explicitly remains
+`agent_analysis_only` and requires native verification. The hash chain is a
+tamper-evident consistency check, not a signature or authenticated audit trail.
+
+This is an orchestration contract for specialist outputs, not a model execution
+runtime. It deliberately does not add a second model provider or claim that
+these six stages have been run against a live model. A TOPOS runner can submit
+its typed outputs stage by stage; the next planned step is a narrow runtime
+bridge and persistent workflow storage.
