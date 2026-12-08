@@ -26,7 +26,7 @@ def _items(value, field, *, maximum=128):
 
 def normalize_finding(value):
     """Normalize whitespace/case only; deliberately avoid semantic matching."""
-    return re.sub(r"\\s+", " ", value).strip().casefold()
+    return re.sub(r"\s+", " ", value).strip().casefold()
 
 
 def validate_case(case):
