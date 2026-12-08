@@ -13,7 +13,8 @@ def case():
         "domain": "number_theory",
         "expected_status": "supported",
         "expected_counterexamples": [],
-        "label_notes": "Manually reviewed finite claim; does not generalize beyond n=10.",
+        "label_notes": "Finite claim; no generalization beyond n=10.",
+        "label_status": "reviewed",
         "native_verification_required": True,
     }
 
