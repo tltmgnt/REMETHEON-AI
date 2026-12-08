@@ -94,3 +94,37 @@ integration tests with:
 ```sh
 python -m unittest discover -s tests -p 'test_topos_*.py' -v
 ```
+
+## Persistent TOPOS research sessions
+
+`mathos.research.topos_persistence.ToposWorkflowStore` stores validated
+workflow snapshots in an existing REMETHEON SQLite memory connection. Pass
+the connection already owned by the application's research/theorem memory;
+the adapter creates only a namespaced table in that database and does not open
+or manage a second database.
+
+Each snapshot retains the original packet, all specialist artifacts (including
+failed hypotheses and counterexamples), the complete hash-linked event
+transcript, workflow status and the explicit `agent_analysis_only` assurance
+label. Saves are monotonic: an existing workflow may advance by appending
+validated stages, but cannot change its packet, rewrite earlier events, or
+move backwards. Loads revalidate the workflow schema, event chain, packet
+identity and stored snapshot checksum.
+
+Example:
+
+```python
+from mathos.research.topos_persistence import ToposWorkflowStore
+
+# memory.db is the existing SQLite connection owned by REMETHEON memory.
+store = ToposWorkflowStore(memory.db)
+store.save(workflow)
+resumed = store.load(workflow["workflow_id"])
+```
+
+The store is single-writer and requires an idle connection. Its checksums
+provide corruption/tamper detection relative to the stored values, not
+cryptographic authentication against a database owner able to rewrite both
+content and checksums. TOPOS dispositions remain agent analysis only; native
+REMETHEON replay is still required for mathematical assurance. Focused tests:
+`python -m unittest tests.test_topos_persistence -v`.
