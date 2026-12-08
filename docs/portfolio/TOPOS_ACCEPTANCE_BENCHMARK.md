@@ -55,3 +55,17 @@ python -m unittest tests.test_topos_benchmark -v
 
 This milestone defines the measurement contract only. It does not claim the
 benchmark has been run or that any model has passed it.
+
+
+## Initial mathematical case review queue
+
+A starter set is stored at
+`benchmarks/topos_acceptance/cases.review_queue.json`. It contains five
+bounded elementary mathematics cases: two supported claims, three refuted
+claims, and concrete counterexamples for the two universal false statements.
+Every case is marked `label_status: "draft"` deliberately. These are proposed
+reference labels with explanatory notes, **not independently approved ground
+truth**. A reviewer who did not produce the TOPOS run must verify the exact
+wording, assumptions, expected disposition, and counterexample before changing
+a case to `reviewed`. Until then, the cases must not be counted in benchmark
+scores. Native verification remains required for every case.
