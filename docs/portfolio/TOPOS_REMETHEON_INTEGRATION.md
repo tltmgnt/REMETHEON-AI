@@ -73,3 +73,24 @@ runtime. It deliberately does not add a second model provider or claim that
 these six stages have been run against a live model. A TOPOS runner can submit
 its typed outputs stage by stage; the next planned step is a narrow runtime
 bridge and persistent workflow storage.
+
+## Completed-report bridge
+
+`ingest_topos_report(report)` accepts the structured report produced by
+TOPOS's existing six-agent workflow, validates each of its six specialist
+outputs through the handoff protocol, and returns a completed REMETHEON
+workflow transcript plus the calibrated research disposition. TOPOS evidence
+is deliberately imported with `unverified` provenance; source URLs and agent
+reliability labels are not treated as source authentication.
+
+If the caller also supplies both a REMETHEON `UnifiedResearch` queue and an
+explicit native verification target, the bridge submits that target through
+the existing queue. It never derives a theorem graph or domain operation from
+the natural-language claim. Supplying only one of queue/target is rejected.
+
+Focused tests are in `tests/test_topos_report_bridge.py`. Run all TOPOS
+integration tests with:
+
+```sh
+python -m unittest discover -s tests -p 'test_topos_*.py' -v
+```
