@@ -128,3 +128,17 @@ cryptographic authentication against a database owner able to rewrite both
 content and checksums. TOPOS dispositions remain agent analysis only; native
 REMETHEON replay is still required for mathematical assurance. Focused tests:
 `python -m unittest tests.test_topos_persistence -v`.
+
+
+## Acceptance benchmark contract
+
+The initial label-driven smoke evaluator is specified in
+`docs/portfolio/TOPOS_ACCEPTANCE_BENCHMARK.md`, with implementation in
+`mathos.research.topos_benchmark`. It requires independently reviewed expected
+labels and computes transparent per-case/aggregate disposition agreement,
+abstention, and exact normalized counterexample recall. It intentionally does
+not compute calibration from ordinal confidence labels, run the TOPOS runtime,
+or infer expected outcomes. Results are marked
+`smoke_acceptance_only_not_validated_accuracy`; all outputs remain
+`agent_analysis_only` and native verification remains mandatory. This is a
+measurement contract, not a benchmark execution or pass claim.
