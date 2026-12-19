@@ -73,3 +73,54 @@ report = runtime.run({"question": "Analyze the supplied system"})
 This validates response structure only. It does not verify factual correctness,
 proof validity, evidence quality, semantic completeness, or truth. A valid
 structured response is not a claim promotion or permission to run experiments.
+
+
+## OpenAI-compatible model provider
+
+`remetheon.research.model_provider.OpenAICompatibleProvider` is an optional
+stdlib-only HTTP adapter. It uses an OpenAI-compatible chat-completions endpoint,
+requests JSON output, parses the response, and passes it through the strict
+agent-output contract before returning it to the runtime.
+
+Configuration is read explicitly by the host:
+
+```sh
+export REMETHEON_MODEL_API_KEY="..."
+export REMETHEON_MODEL_NAME="your-model-name"
+# Optional for compatible gateways:
+export REMETHEON_MODEL_BASE_URL="https://api.openai.com/v1"
+```
+
+Example:
+
+```python
+from remetheon.research.agent_runtime import AgentSpec, BoundedAgentRuntime, RuntimePolicy
+from remetheon.research.model_provider import (
+    OpenAICompatibleProvider, config_from_env,
+)
+
+provider = OpenAICompatibleProvider(config_from_env())
+runtime = BoundedAgentRuntime(
+    [AgentSpec("research", "Research analyst")],
+    provider,
+    RuntimePolicy(max_steps=1, max_output_chars=24000),
+)
+report = runtime.run({"question": "Analyze the provided system"})
+```
+
+The adapter has bounded request timeout, retry count, and response bytes. It
+requires HTTPS and never persists credentials. It is not tied to a specific
+model vendor; compatibility depends on the endpoint supporting the documented
+chat-completions request shape and JSON-object response mode. No credentials or
+live endpoint call are included in tests.
+
+### Provider tests
+
+```sh
+python -m unittest discover -s tests -p "test_model_provider.py" -v
+```
+
+Network calls occur only when the host explicitly invokes the provider. Treat
+all task/context material as potentially sensitive before sending it to an
+external model service; deployment must configure data handling, retention,
+regional, and access controls appropriate to the research.
