@@ -156,11 +156,16 @@ def ingest_orchestration_report(graph: ResearchMemoryGraph, report: Any,
         raise MemoryGraphError("report must be a mapping")
     run_material = {"task": dict(task), "report": dict(report)}
     run_id = "run-" + _digest(run_material)[:24]
-    graph.add_node(run_id, "research_run", {
+    run_payload = {
         "task": dict(task), "status": report.get("status", "UNKNOWN"),
         "governance": report.get("governance", {}),
         "epistemic_disposition": "UNVERIFIED_RESEARCH_OUTPUT",
-    }, ["unverified", "human-review-required"])
+    }
+    if run_id not in graph.nodes:
+        graph.add_node(run_id, "research_run", run_payload,
+                       ["unverified", "human-review-required"])
+    elif graph.nodes[run_id]["payload"] != _json_copy(run_payload):
+        raise MemoryGraphError("deterministic run ID conflicts with stored content")
     previous_output_id = None
     runtime = report.get("runtime", {})
     results = runtime.get("results", []) if isinstance(runtime, Mapping) else []
@@ -168,15 +173,21 @@ def ingest_orchestration_report(graph: ResearchMemoryGraph, report: Any,
         agent_id = result.get("agent_id", f"agent-{index}")
         output = result.get("output", {})
         output_id = "output-" + _digest({"run": run_id, "index": index, "output": output})[:24]
-        graph.add_node(output_id, "agent_output", {
+        output_payload = {
             "agent_id": agent_id, "output": output,
             "epistemic_disposition": "UNVERIFIED_MODEL_OUTPUT",
-        }, ["unverified", agent_id])
-        graph.add_edge("edge-" + _digest([run_id, output_id, "contains"])[:24],
-                       "contains", run_id, output_id)
+        }
+        if output_id not in graph.nodes:
+            graph.add_node(output_id, "agent_output", output_payload, ["unverified", agent_id])
+        elif graph.nodes[output_id]["payload"] != _json_copy(output_payload):
+            raise MemoryGraphError("deterministic output ID conflicts with stored content")
+        contains_id = "edge-" + _digest([run_id, output_id, "contains"])[:24]
+        if contains_id not in graph.edges:
+            graph.add_edge(contains_id, "contains", run_id, output_id)
         if previous_output_id:
-            graph.add_edge("edge-" + _digest([previous_output_id, output_id, "follows"])[:24],
-                           "follows", previous_output_id, output_id)
+            follows_id = "edge-" + _digest([previous_output_id, output_id, "follows"])[:24]
+            if follows_id not in graph.edges:
+                graph.add_edge(follows_id, "follows", previous_output_id, output_id)
         previous_output_id = output_id
         for artifact_index, artifact in enumerate(output.get("artifacts", [])):
             kind_text = artifact.get("kind", "finding")
@@ -188,13 +199,18 @@ def ingest_orchestration_report(graph: ResearchMemoryGraph, report: Any,
             artifact_id = "artifact-" + _digest(
                 {"output": output_id, "index": artifact_index, "artifact": artifact}
             )[:24]
-            graph.add_node(artifact_id, node_kind, {
+            artifact_payload = {
                 "kind": kind_text, "content": artifact.get("content", ""),
                 "evidence_refs": artifact.get("evidence_refs", []),
                 "epistemic_disposition": "UNVERIFIED_CANDIDATE",
-            }, ["unverified"])
-            graph.add_edge("edge-" + _digest([output_id, artifact_id, "emitted_by"])[:24],
-                           "emitted_by", output_id, artifact_id)
+            }
+            if artifact_id not in graph.nodes:
+                graph.add_node(artifact_id, node_kind, artifact_payload, ["unverified"])
+            elif graph.nodes[artifact_id]["payload"] != _json_copy(artifact_payload):
+                raise MemoryGraphError("deterministic artifact ID conflicts with stored content")
+            emitted_id = "edge-" + _digest([output_id, artifact_id, "emitted_by"])[:24]
+            if emitted_id not in graph.edges:
+                graph.add_edge(emitted_id, "emitted_by", output_id, artifact_id)
             for ref in artifact.get("evidence_refs", []):
                 ref_id = "evidence-ref-" + _digest(ref)[:24]
                 if ref_id not in graph.nodes:
