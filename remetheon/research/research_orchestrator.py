@@ -156,6 +156,10 @@ class ScientificResearchOrchestrator:
 
 def run_scientific_research(task: Mapping[str, Any], provider: Any,
                             context: Mapping[str, Any] | None = None,
-                            policy: RuntimePolicy | None = None) -> ResearchOrchestrationReport:
+                            policy: RuntimePolicy | None = None,
+                            memory_store: PersistentResearchStore | None = None,
+                            store_path: str | Path | None = None) -> ResearchOrchestrationReport:
     """Convenience entry point; provider calls occur only when this is invoked."""
-    return ScientificResearchOrchestrator(provider, policy).run(task, context)
+    return ScientificResearchOrchestrator(
+        provider, policy, memory_store=memory_store, store_path=store_path
+    ).run(task, context)
