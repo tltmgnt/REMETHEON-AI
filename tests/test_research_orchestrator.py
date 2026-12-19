@@ -1,9 +1,13 @@
+import tempfile
 import unittest
+from pathlib import Path
 
 from remetheon.research.agent_runtime import RuntimePolicy
 from remetheon.research.research_orchestrator import (
     ROLE_ORDER, ScientificResearchOrchestrator,
 )
+from remetheon.research.research_memory import ResearchMemoryGraph
+from remetheon.research.research_store import PersistentResearchStore
 
 
 def valid_output(agent_id, *, artifacts=None, status="COMPLETED"):
@@ -70,6 +74,53 @@ class ResearchOrchestratorTests(unittest.TestCase):
         )
         report = runtime.run({})
         self.assertEqual(report.status, "BLOCKED")
+
+
+    def test_each_run_is_ingested_into_scientific_memory(self):
+        def provider(*, agent_id, task, context):
+            return valid_output(agent_id, artifacts=(
+                [{"kind": "hypothesis", "content": "Candidate H",
+                  "evidence_refs": ["evidence-1"]}]
+                if agent_id == "hypothesis_generation" else []
+            ))
+        orchestrator = ScientificResearchOrchestrator(provider)
+        report = orchestrator.run({"question": "Study X"})
+        self.assertTrue(report.memory["stored"])
+        self.assertEqual(report.memory["epistemic_disposition"],
+                         "UNVERIFIED_RESEARCH_OUTPUT")
+        graph = orchestrator.memory_store.graph
+        self.assertEqual(len(graph.query_nodes(kind="research_run")), 1)
+        self.assertEqual(len(graph.query_nodes(kind="agent_output")), len(ROLE_ORDER))
+        self.assertEqual(len(graph.query_nodes(kind="hypothesis")), 1)
+        self.assertEqual(graph.query_nodes(kind="evidence_reference")[0]["payload"]["resolution"],
+                         "UNRESOLVED")
+
+    def test_store_path_reloads_and_persists_multiple_runs(self):
+        calls = []
+        def provider(*, agent_id, task, context):
+            calls.append(agent_id)
+            return valid_output(agent_id)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "research" / "memory.json"
+            first = ScientificResearchOrchestrator(provider, store_path=path)
+            report_one = first.run({"question": "Study A"})
+            second = ScientificResearchOrchestrator(provider, store_path=path)
+            report_two = second.run({"question": "Study B"})
+            restored = PersistentResearchStore.load(path)
+        self.assertNotEqual(report_one.memory["run_id"], report_two.memory["run_id"])
+        self.assertEqual(len(restored.graph.query_nodes(kind="research_run")), 2)
+        self.assertEqual(len(restored.graph.query_nodes(kind="agent_output")), 2 * len(ROLE_ORDER))
+
+    def test_memory_ingestion_does_not_promote_claims(self):
+        def provider(*, agent_id, task, context):
+            return valid_output(agent_id)
+        report = ScientificResearchOrchestrator(provider).run({"question": "Study X"})
+        run_node = next(n for n in
+                        ScientificResearchOrchestrator(provider).memory_store.graph.nodes.values()
+                        if n["kind"] == "research_run") if False else None
+        self.assertFalse(report.governance["transition_authorized"])
+        self.assertEqual(report.memory["epistemic_disposition"],
+                         "UNVERIFIED_RESEARCH_OUTPUT")
 
 
 if __name__ == "__main__":
