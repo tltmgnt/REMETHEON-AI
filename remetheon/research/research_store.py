@@ -157,7 +157,7 @@ class PersistentResearchStore:
         """Atomically replace one local snapshot; concurrent writers are unsupported."""
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
-        payload = _canonical(self.to_dict()) + b"\\n"
+        payload = _canonical(self.to_dict()) + b"\n"
         fd, temporary = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp",
                                          dir=str(target.parent))
         try:
