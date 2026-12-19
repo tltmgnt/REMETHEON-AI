@@ -48,6 +48,17 @@ class EvidenceClaimPipelineTests(unittest.TestCase):
         self.assertFalse(package["governance"]["tectx_transition_requested"])
         self.assertEqual(package["candidate"]["epistemic_disposition"], "UNVERIFIED_CANDIDATE")
 
+
+    def test_conflicting_status_when_all_references_resolve(self):
+        self.store.graph.nodes["hyp-1"]["payload"]["evidence_refs"] = ["ev-1"]
+        self.registry.capture(EvidenceSnapshot("ev-2", "https://example.org/b",
+            "text/plain", b"source B", "t"))
+        self.registry.assess("ev-1", reviewer="r", reviewed_at="t", relevance="RELEVANT",
+            scope="scope", limitations="limits", conflicting_evidence_ids=["ev-2"])
+        package = self.pipeline.build_review_package("hyp-1")
+        self.assertEqual(package["status"], "CONFLICTING_EVIDENCE")
+        self.assertEqual(package["conflicts"][0]["conflicting_evidence_ids"], ["ev-2"])
+
     def test_no_evidence_and_unknown_candidate(self):
         self.store.graph.add_node("finding-0", "finding", {"content": "No refs"}, [])
         self.assertEqual(self.pipeline.build_review_package("finding-0")["status"], "NO_EVIDENCE")
