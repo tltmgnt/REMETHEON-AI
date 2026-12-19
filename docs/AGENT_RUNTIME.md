@@ -36,3 +36,40 @@ separate governance gate; this runtime always reports
 ```sh
 python -m unittest discover -s tests -p "test_agent_runtime.py" -v
 ```
+
+
+## Structured model-output contract
+
+```sh
+python -m unittest discover -s tests -p "test_agent_contracts.py" -v
+```
+
+The optional `remetheon.research.agent_contracts.ContractEnforcingProvider`
+wrapper validates an injected provider's response against
+`remetheon.agent-output/1` before the runtime receives it. The contract
+requires an exact top-level key set, a matching registered agent ID, a bounded
+status/summary/artifact/limitations structure, and an explicit
+`requires_human_review` boolean. Its statuses are COMPLETED, PARTIAL,
+INCONCLUSIVE, and BLOCKED; scientific governance states such as SUPPORTED or
+REPRODUCED are intentionally not model-output statuses.
+
+Example integration:
+
+```python
+from remetheon.research.agent_contracts import ContractEnforcingProvider
+from remetheon.research.agent_runtime import (
+    AgentSpec, BoundedAgentRuntime, RuntimePolicy,
+)
+
+provider = ContractEnforcingProvider(your_model_provider)
+runtime = BoundedAgentRuntime(
+    agents=[AgentSpec("research", "Research analyst")],
+    provider=provider,
+    policy=RuntimePolicy(max_steps=1, max_output_chars=24000),
+)
+report = runtime.run({"question": "Analyze the supplied system"})
+```
+
+This validates response structure only. It does not verify factual correctness,
+proof validity, evidence quality, semantic completeness, or truth. A valid
+structured response is not a claim promotion or permission to run experiments.
