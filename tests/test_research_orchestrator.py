@@ -114,11 +114,12 @@ class ResearchOrchestratorTests(unittest.TestCase):
     def test_memory_ingestion_does_not_promote_claims(self):
         def provider(*, agent_id, task, context):
             return valid_output(agent_id)
-        report = ScientificResearchOrchestrator(provider).run({"question": "Study X"})
-        run_node = next(n for n in
-                        ScientificResearchOrchestrator(provider).memory_store.graph.nodes.values()
-                        if n["kind"] == "research_run") if False else None
+        orchestrator = ScientificResearchOrchestrator(provider)
+        report = orchestrator.run({"question": "Study X"})
+        run_node = orchestrator.memory_store.graph.query_nodes(kind="research_run")[0]
         self.assertFalse(report.governance["transition_authorized"])
+        self.assertEqual(run_node["payload"]["epistemic_disposition"],
+                         "UNVERIFIED_RESEARCH_OUTPUT")
         self.assertEqual(report.memory["epistemic_disposition"],
                          "UNVERIFIED_RESEARCH_OUTPUT")
 
