@@ -189,3 +189,7 @@ The agentic foundation also includes an advisory claim-transition policy evaluat
 ## Bounded agentic scientific research
 
 The [multi-role scientific research orchestrator](docs/RESEARCH_ORCHESTRATOR.md) coordinates seven specialist roles: research discovery, mathematical formalization, hypothesis generation, evidence analysis, counterexample/red-team, independent verification, and scientific memory. Outputs are contract-validated and hash-linked in execution order; disagreements are retained in a separate register rather than automatically reconciled. The workflow does not execute experiments, establish scientific truth, or promote claims. See the [bounded agent runtime](docs/AGENT_RUNTIME.md) for provider and execution limits.
+
+## Scientific research memory and knowledge graph
+
+The [research memory graph](docs/RESEARCH_MEMORY.md) provides deterministic JSON export/import, content digests, typed research-run and agent-output nodes, hypothesis and counterclaim lineage, and unresolved evidence-reference nodes. Repeated ingestion of the same report is idempotent. The graph preserves outputs as unverified candidates; it does not establish provenance, scientific truth, or claim acceptance, and it is currently an in-memory interchange layer rather than a persistent database.
