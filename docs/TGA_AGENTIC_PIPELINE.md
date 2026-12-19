@@ -59,3 +59,18 @@ python -m unittest discover -s tests -p "test_tga_agentic.py" -v
 ## Extension boundary
 
 Future model-backed agents must be advisory, separately permissioned, logged, and unable to bypass deterministic validation or TECT-X governance. Imported evidence and model output must remain untrusted data. High-impact actions and experiments require explicit human authorization.
+
+
+## Next milestone: TECT-X human-gated claim workflow
+
+The follow-on module `remetheon.research.tectx_claim_gate` evaluates proposed claim-state transitions against explicit review records, evidence-reference integrity, and reproduction prerequisites.
+
+It is deliberately an **advisory policy evaluator**. Even when preconditions pass, its result is `ELIGIBLE_FOR_EXTERNAL_GOVERNANCE`; `transition_authorized` remains false, the claim is not mutated, and reviewer identity is not authenticated. A production integration must supply an authenticated identity, immutable audit storage, authorization policy, and a separate human approval action.
+
+A transition to `SUPPORTED` requires a prior `UNDER_REVIEW` state, an explicit APPROVE review, and resolvable evidence references. A transition to `REPRODUCED` additionally requires prior `SUPPORTED`, a reproduction outcome explicitly marked REPRODUCED, an environment digest, and a distinct reproduction reviewer. These checks do not establish that the evidence is scientifically sufficient or that the reproduction is valid.
+
+Run the focused tests:
+
+```sh
+python -m unittest discover -s tests -p "test_tectx_claim_gate.py" -v
+```
