@@ -7,10 +7,13 @@ never executes experiments, verifies scientific truth, or promotes claims.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Mapping
 
 from .agent_contracts import ContractEnforcingProvider
 from .agent_runtime import AgentSpec, BoundedAgentRuntime, RuntimePolicy, RuntimeReport
+from .research_memory import ingest_orchestration_report
+from .research_store import PersistentResearchStore
 
 
 ROLE_INSTRUCTIONS = {
@@ -53,6 +56,7 @@ class ResearchOrchestrationReport:
     runtime: dict[str, Any]
     disagreement_register: list[dict[str, str]]
     governance: dict[str, Any]
+    memory: dict[str, Any]
 
 
 class RoleTaskProvider:
@@ -76,7 +80,16 @@ class RoleTaskProvider:
 class ScientificResearchOrchestrator:
     """Run seven specialist roles in a fixed order with bounded, validated outputs."""
 
-    def __init__(self, provider: Any, policy: RuntimePolicy | None = None) -> None:
+    def __init__(self, provider: Any, policy: RuntimePolicy | None = None,
+                 memory_store: PersistentResearchStore | None = None,
+                 store_path: str | Path | None = None) -> None:
+        if memory_store is not None and store_path is not None:
+            raise ValueError("provide memory_store or store_path, not both")
+        self.store_path = Path(store_path) if store_path is not None else None
+        if self.store_path is not None and self.store_path.exists():
+            self.memory_store = PersistentResearchStore.load(self.store_path)
+        else:
+            self.memory_store = memory_store or PersistentResearchStore()
         self.policy = policy or RuntimePolicy(max_steps=len(ROLE_ORDER))
         if self.policy.max_steps > len(ROLE_ORDER):
             # Keep this workflow's budget explicit and predictable.
@@ -105,21 +118,38 @@ class ScientificResearchOrchestrator:
                         "kind": artifact["kind"],
                         "content": artifact["content"],
                     })
-        return ResearchOrchestrationReport(
-            status=runtime_report.status,
-            runtime={
+        report_data = {
+            "status": runtime_report.status,
+            "runtime": {
                 "results": runtime_report.results,
                 "events": runtime_report.events,
                 "errors": runtime_report.errors,
             },
-            disagreement_register=disagreements,
-            governance={
+            "disagreement_register": disagreements,
+            "governance": {
                 "automatic_claim_promotion": False,
                 "experiment_execution": False,
                 "transition_authorized": False,
                 "human_review_required": True,
                 "model_consensus_is_acceptance": False,
                 "scientific_validity": "NOT_ESTABLISHED",
+            },
+        }
+        run_id = ingest_orchestration_report(self.memory_store.graph, report_data, task)
+        if self.store_path is not None:
+            self.memory_store.save(self.store_path)
+        return ResearchOrchestrationReport(
+            status=runtime_report.status,
+            runtime=report_data["runtime"],
+            disagreement_register=disagreements,
+            governance=report_data["governance"],
+            memory={
+                "run_id": run_id,
+                "stored": True,
+                "persistence": "LOCAL_JSON" if self.store_path is not None else "IN_MEMORY",
+                "graph_digest": self.memory_store.graph.to_dict()["graph_digest"],
+                "evidence_ledger_digest": self.memory_store.ledger.to_dict()["ledger_digest"],
+                "epistemic_disposition": "UNVERIFIED_RESEARCH_OUTPUT",
             },
         )
 
