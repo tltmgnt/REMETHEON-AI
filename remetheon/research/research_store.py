@@ -15,7 +15,7 @@ from typing import Any, Mapping
 from .research_memory import MemoryGraphError, ResearchMemoryGraph
 
 SCHEMA = "remetheon.research-store/1"
-EVENT_TYPES = {"CAPTURED", "INTEGRITY_REVIEWED", "SNAPSHOT_CAPTURED", "ASSESSMENT_RECORDED"}
+EVENT_TYPES = {"CAPTURED", "INTEGRITY_REVIEWED", "SNAPSHOT_CAPTURED", "ASSESSMENT_RECORDED", "CLAIM_GOVERNANCE_DECIDED"}
 DECISIONS = {"MATCH", "MISMATCH", "INDETERMINATE"}
 
 
@@ -69,6 +69,24 @@ class EvidenceProvenanceLedger:
         event = {**body, "event_digest": _hash(body)}
         self._append_validated(event)
         return json.loads(_canonical(event))
+
+    def append_governance_decision(self, claim_id: str, record: Mapping[str, Any]) -> dict[str, Any]:
+        """Append a bounded, explicit claim-governance decision record."""
+        if not isinstance(claim_id, str) or not claim_id.strip() or len(claim_id) > 256:
+            raise ResearchStoreError("claim_id must be a bounded non-empty string")
+        if not isinstance(record, Mapping):
+            raise ResearchStoreError("governance decision must be an object")
+        clean = json.loads(_canonical(dict(record)))
+        if len(_canonical(clean)) > 24000:
+            raise ResearchStoreError("governance decision exceeds size limit")
+        required = {"candidate_node_id", "package_digest", "from_state", "requested_state",
+                    "reviewer_id", "reviewed_at", "decision", "gate_digest",
+                    "policy_status", "transition_applied"}
+        if set(clean) != required:
+            raise ResearchStoreError("governance decision fields do not match schema")
+        if clean["transition_applied"] is not False:
+            raise ResearchStoreError("this ledger records decisions but never applies transitions")
+        return self._append("CLAIM_GOVERNANCE_DECIDED", claim_id, clean)
 
     def capture(self, evidence_id: str, *, source_uri: str, captured_at: str,
                 source_digest: str, media_type: str = "unknown",
