@@ -11,7 +11,7 @@ class AuthenticatedGovernanceTests(unittest.TestCase):
         self.store.graph.add_node("hyp-1", "hypothesis", {"content": "candidate"}, [])
         package = {"schema":"remetheon.evidence-claim-review/1","status":"READY_FOR_HUMAN_REVIEW",
                    "candidate":{"node_id":"hyp-1","kind":"hypothesis"},
-                   "requested_evidence_refs":[],"resolved_evidence":[]}
+                   "requested_evidence_refs":["ev-1"],"resolved_evidence":[{"evidence_id":"ev-1"}]}
         raw=json.dumps(package,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()
         package["package_digest"]=sha256(raw).hexdigest()
         self.package=package
