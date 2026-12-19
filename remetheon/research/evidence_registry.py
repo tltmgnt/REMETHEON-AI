@@ -40,6 +40,10 @@ class PersistentEvidenceRegistry:
                 "hypothesis", "finding", "counterclaim", "research_question"
             }:
                 raise EvidenceRegistryError("lineage links must target existing research artifacts")
+        if any(event["evidence_id"] == snapshot.evidence_id and
+               event["event_type"] == "SNAPSHOT_CAPTURED"
+               for event in self.store.ledger.events):
+            raise EvidenceRegistryError("evidence version ID already exists")
         encoded = base64.b64encode(snapshot.content).decode("ascii")
         try:
             event = self.store.ledger._append("SNAPSHOT_CAPTURED", snapshot.evidence_id, {
