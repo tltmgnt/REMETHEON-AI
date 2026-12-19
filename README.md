@@ -197,3 +197,7 @@ The [research memory graph](docs/RESEARCH_MEMORY.md) provides deterministic JSON
 ## Scientific evidence snapshot and verification
 
 The [evidence snapshot and verification engine](docs/EVIDENCE_VERIFICATION_ENGINE.md) records caller-supplied source bytes as bounded, versioned snapshots, computes SHA-256 fingerprints, compares versions, and preserves human relevance/limitation assessments and conflicting evidence references. It performs no network or filesystem retrieval. Byte integrity and reviewer-entered relevance do not establish source authenticity or scientific truth; assessments remain epistemically unverified.
+
+## Persistent evidence registry and research lineage
+
+The [persistent evidence registry](docs/PERSISTENT_EVIDENCE_REGISTRY.md) stores caller-supplied source bytes as versioned snapshots in the local research store, fingerprints and compares versions, and records reviewer-supplied relevance/limitations/conflicts. Evidence-version graph nodes can be linked to existing hypothesis, finding, counterclaim, or research-question nodes, preserving traceability. It performs no source retrieval, does not authenticate reviewers or publishers, and never promotes claims; evidence remains epistemically unassessed until a separate governance process.
