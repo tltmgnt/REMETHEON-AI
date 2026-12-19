@@ -15,7 +15,7 @@ from typing import Any, Mapping
 from .research_memory import MemoryGraphError, ResearchMemoryGraph
 
 SCHEMA = "remetheon.research-store/1"
-EVENT_TYPES = {"CAPTURED", "INTEGRITY_REVIEWED"}
+EVENT_TYPES = {"CAPTURED", "INTEGRITY_REVIEWED", "SNAPSHOT_CAPTURED", "ASSESSMENT_RECORDED"}
 DECISIONS = {"MATCH", "MISMATCH", "INDETERMINATE"}
 
 
