@@ -12,7 +12,7 @@ from typing import Any, Mapping
 
 
 SCHEMA_VERSION = "remetheon.research-memory/1"
-NODE_KINDS = {"research_run", "agent_output", "hypothesis", "evidence_reference",
+NODE_KINDS = {"research_run", "agent_output", "hypothesis", "evidence_reference", "evidence_version",
               "research_question", "counterclaim", "finding"}
 EDGE_KINDS = {"contains", "emitted_by", "derived_from", "references",
               "challenges", "related_to", "follows"}
