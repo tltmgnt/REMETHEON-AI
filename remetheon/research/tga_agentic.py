@@ -41,10 +41,13 @@ def validate_input(data: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Input must be a JSON object")
     if data.get("schema") != SCHEMA:
         raise ValueError(f"schema must equal {SCHEMA!r}")
+    data = dict(data)
     observed = data.get("observed")
     target = data.get("target")
     if not isinstance(observed, dict) or not isinstance(target, dict):
         raise ValueError("observed and target must be objects")
+    observed, target = dict(observed), dict(target)
+    data["observed"], data["target"] = observed, target
     for label, system in (("observed", observed), ("target", target)):
         nodes = _unique_strings(system.get("nodes", []), f"{label}.nodes")
         edges = system.get("edges", [])
@@ -226,6 +229,7 @@ class VerificationAgent:
 class TGAAgentOrchestrator:
     """Run specialist agents in a fixed, auditable order."""
     def run(self, raw: dict[str, Any]) -> dict[str, Any]:
+        input_digest = canonical_digest(raw)
         data = validate_input(raw)
         representation = SystemRepresentationAgent().run(data)
         gap = GapDetectionAgent().run(data)
@@ -238,7 +242,7 @@ class TGAAgentOrchestrator:
         report = {
             "schema": SCHEMA,
             "run_status": "COMPLETED_WITH_REVIEW_REQUIRED",
-            "input_digest": canonical_digest(raw),
+            "input_digest": input_digest,
             "gap_count": len(gap.findings),
             "gap_findings": gap.findings,
             "limitation_findings": limitations.findings,
