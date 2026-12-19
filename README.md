@@ -180,3 +180,8 @@ python -m unittest discover -s tests -p "test_tga_agentic.py" -v
 ```
 
 The pipeline does not promote claims, execute experiments, execute imported content or authorize release. Structural and referential checks do not establish scientific truth.
+
+
+### TECT-X human-gated claim workflow
+
+The agentic foundation also includes an advisory claim-transition policy evaluator at `remetheon.research.tectx_claim_gate`. It checks explicit review records, evidence-reference integrity and reproduction prerequisites. It never authenticates reviewer identity, mutates claim state or authorizes transitions; successful precondition checks remain subject to an external authenticated governance action. See [TGA-Ω agentic pipeline](docs/TGA_AGENTIC_PIPELINE.md).
