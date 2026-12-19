@@ -185,3 +185,7 @@ The pipeline does not promote claims, execute experiments, execute imported cont
 ### TECT-X human-gated claim workflow
 
 The agentic foundation also includes an advisory claim-transition policy evaluator at `remetheon.research.tectx_claim_gate`. It checks explicit review records, evidence-reference integrity and reproduction prerequisites. It never authenticates reviewer identity, mutates claim state or authorizes transitions; successful precondition checks remain subject to an external authenticated governance action. See [TGA-Ω agentic pipeline](docs/TGA_AGENTIC_PIPELINE.md).
+
+## Bounded agentic scientific research
+
+The [multi-role scientific research orchestrator](docs/RESEARCH_ORCHESTRATOR.md) coordinates seven specialist roles: research discovery, mathematical formalization, hypothesis generation, evidence analysis, counterexample/red-team, independent verification, and scientific memory. Outputs are contract-validated and hash-linked in execution order; disagreements are retained in a separate register rather than automatically reconciled. The workflow does not execute experiments, establish scientific truth, or promote claims. See the [bounded agent runtime](docs/AGENT_RUNTIME.md) for provider and execution limits.
