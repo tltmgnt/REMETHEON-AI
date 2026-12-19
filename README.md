@@ -166,3 +166,17 @@ The canonical repository is [tltmgnt/REMETHEON-AI](https://github.com/tltmgnt/RE
 See [contribution guidelines](CONTRIBUTING.md), [publication readiness](docs/PUBLICATION_READINESS.md), and the [Apache License 2.0](LICENSE). Third-party material may have separate terms. No trademark registration or independent legal clearance is claimed.
 
 The bounded finite XOR research engine is available through `python -m remetheonx.autonomy`; its results apply only to the registered finite systems and do not establish global novelty or proof of open problems.
+
+
+## TGA-Ω agentic gap, limitation and non-claim pipeline
+
+A deterministic, rules-based multi-agent foundation now provides system representation, five-class gap detection, limitation detection, evidence-reference traceability, non-claim enforcement, red-team challenges and structural verification. It is a bounded research workflow—not an LLM agent runtime, autonomous scientific solver, evidence-quality validator or release authority.
+
+See [TGA-Ω agentic pipeline](docs/TGA_AGENTIC_PIPELINE.md). Run the synthetic example with:
+
+```sh
+python -m remetheon.research.tga_agentic examples/tga_agentic_minimal.json --output tga-report.json
+python -m unittest discover -s tests -p "test_tga_agentic.py" -v
+```
+
+The pipeline does not promote claims, execute experiments, execute imported content or authorize release. Structural and referential checks do not establish scientific truth.
