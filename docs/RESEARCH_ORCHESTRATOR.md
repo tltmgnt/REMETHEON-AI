@@ -18,6 +18,9 @@ every role response with `remetheon.agent-output/1`.
 5. Runtime events are hash-linked; the report preserves all role outputs.
 6. Disagreement, counterclaim, conflict, and contradiction artifacts are copied
    into a separate disagreement register without adjudication.
+7. Every run is ingested into a PersistentResearchStore memory graph. Pass
+   store_path="research-memory.json" to reload and atomically persist the
+   graph between process runs; omit it for an in-memory store.
 
 ## Example
 
@@ -29,6 +32,7 @@ orchestrator = ScientificResearchOrchestrator(OpenAICompatibleProvider(config_fr
 report = orchestrator.run({"question": "Formalize and assess the supplied hypothesis"})
 print(report.status)
 print(report.disagreement_register)
+print(report.memory)  # run ID, persistence mode, graph digest, unverified disposition
 ```
 
 The host must explicitly configure credentials and invoke the orchestrator.
@@ -52,3 +56,21 @@ No model call occurs at import time.
 ```sh
 python -m unittest discover -s tests -p "test_research_orchestrator.py" -v
 ```
+
+
+## Automatic scientific-memory integration
+
+The orchestrator creates or accepts a PersistentResearchStore and ingests each run's task, role outputs, artifacts, disagreements, evidence-reference strings, and governance disposition. Its report.memory field returns the deterministic run ID, persistence mode, graph digest, evidence-ledger digest, and explicit UNVERIFIED_RESEARCH_OUTPUT disposition.
+
+For persistence across process restarts:
+
+```python
+orchestrator = ScientificResearchOrchestrator(
+    provider, store_path="research-memory.json"
+)
+report = orchestrator.run({"question": "Evaluate candidate mechanism M"})
+```
+
+If the path exists, the store is loaded before the run; after ingestion, the snapshot is atomically replaced. This is a single-process local JSON workflow, not a concurrent database. Repeated identical reports are idempotent at the graph ingestion layer. Distinct runs remain separate. A failed or partial run is also recorded with its actual runtime status.
+
+Memory ingestion does not resolve evidence references, authenticate sources, verify agent statements, adjudicate disagreements, or promote claims. Stored outputs remain unverified candidates and TECT-X transition authorization remains false.
