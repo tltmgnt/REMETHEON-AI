@@ -205,3 +205,7 @@ The [persistent evidence registry](docs/PERSISTENT_EVIDENCE_REGISTRY.md) stores 
 ## Evidence-to-claim verification pipeline
 
 The [evidence-to-claim review pipeline](docs/EVIDENCE_CLAIM_PIPELINE.md) resolves candidate hypothesis, finding and counterclaim evidence references against stored evidence versions, checks research-graph lineage, and assembles a deterministic review package with source fingerprints, event references, missing references, reviewer assessments and conflicts. Statuses organize human review only; the pipeline does not assess truth or sufficiency, mutate claim state, or request TECT-X transitions. Run focused tests with `python -m unittest discover -s tests -p "test_evidence_claim_pipeline.py" -v`.
+
+## Human-controlled TECT-X governance workflow
+
+The [human governance workflow](docs/GOVERNANCE_WORKFLOW.md) validates evidence-review package integrity, evaluates requested claim transitions through the TECT-X policy gate, checks reviewer IDs against a configured allowlist, and appends approved or denied decisions to the hash-linked ledger. The allowlist is not identity authentication, and even `AUTHORIZED_FOR_EXTERNAL_APPLY` does not apply a transition. A separate authenticated governance service must enforce identity and perform any state mutation. Run focused tests with `python -m unittest discover -s tests -p "test_governance_workflow.py" -v`.
