@@ -201,3 +201,7 @@ The [evidence snapshot and verification engine](docs/EVIDENCE_VERIFICATION_ENGIN
 ## Persistent evidence registry and research lineage
 
 The [persistent evidence registry](docs/PERSISTENT_EVIDENCE_REGISTRY.md) stores caller-supplied source bytes as versioned snapshots in the local research store, fingerprints and compares versions, and records reviewer-supplied relevance/limitations/conflicts. Evidence-version graph nodes can be linked to existing hypothesis, finding, counterclaim, or research-question nodes, preserving traceability. It performs no source retrieval, does not authenticate reviewers or publishers, and never promotes claims; evidence remains epistemically unassessed until a separate governance process.
+
+## Evidence-to-claim verification pipeline
+
+The [evidence-to-claim review pipeline](docs/EVIDENCE_CLAIM_PIPELINE.md) resolves candidate hypothesis, finding and counterclaim evidence references against stored evidence versions, checks research-graph lineage, and assembles a deterministic review package with source fingerprints, event references, missing references, reviewer assessments and conflicts. Statuses organize human review only; the pipeline does not assess truth or sufficiency, mutate claim state, or request TECT-X transitions. Run focused tests with `python -m unittest discover -s tests -p "test_evidence_claim_pipeline.py" -v`.
