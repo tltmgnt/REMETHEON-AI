@@ -166,3 +166,46 @@ The canonical repository is [tltmgnt/REMETHEON-AI](https://github.com/tltmgnt/RE
 See [contribution guidelines](CONTRIBUTING.md), [publication readiness](docs/PUBLICATION_READINESS.md), and the [Apache License 2.0](LICENSE). Third-party material may have separate terms. No trademark registration or independent legal clearance is claimed.
 
 The bounded finite XOR research engine is available through `python -m remetheonx.autonomy`; its results apply only to the registered finite systems and do not establish global novelty or proof of open problems.
+
+
+## TGA-Ω agentic gap, limitation and non-claim pipeline
+
+A deterministic, rules-based multi-agent foundation now provides system representation, five-class gap detection, limitation detection, evidence-reference traceability, non-claim enforcement, red-team challenges and structural verification. It is a bounded research workflow—not an LLM agent runtime, autonomous scientific solver, evidence-quality validator or release authority.
+
+See [TGA-Ω agentic pipeline](docs/TGA_AGENTIC_PIPELINE.md). Run the synthetic example with:
+
+```sh
+python -m remetheon.research.tga_agentic examples/tga_agentic_minimal.json --output tga-report.json
+python -m unittest discover -s tests -p "test_tga_agentic.py" -v
+```
+
+The pipeline does not promote claims, execute experiments, execute imported content or authorize release. Structural and referential checks do not establish scientific truth.
+
+
+### TECT-X human-gated claim workflow
+
+The agentic foundation also includes an advisory claim-transition policy evaluator at `remetheon.research.tectx_claim_gate`. It checks explicit review records, evidence-reference integrity and reproduction prerequisites. It never authenticates reviewer identity, mutates claim state or authorizes transitions; successful precondition checks remain subject to an external authenticated governance action. See [TGA-Ω agentic pipeline](docs/TGA_AGENTIC_PIPELINE.md).
+
+## Bounded agentic scientific research
+
+The [multi-role scientific research orchestrator](docs/RESEARCH_ORCHESTRATOR.md) coordinates seven specialist roles: research discovery, mathematical formalization, hypothesis generation, evidence analysis, counterexample/red-team, independent verification, and scientific memory. Outputs are contract-validated and hash-linked in execution order; disagreements are retained in a separate register rather than automatically reconciled. The workflow does not execute experiments, establish scientific truth, or promote claims. See the [bounded agent runtime](docs/AGENT_RUNTIME.md) for provider and execution limits.
+
+## Scientific research memory and knowledge graph
+
+The [research memory graph](docs/RESEARCH_MEMORY.md) provides deterministic JSON export/import, content digests, typed research-run and agent-output nodes, hypothesis and counterclaim lineage, and unresolved evidence-reference nodes. Repeated ingestion of the same report is idempotent. The graph preserves outputs as unverified candidates; it does not establish provenance, scientific truth, or claim acceptance, and it is currently an in-memory interchange layer rather than a persistent database. The orchestrator now automatically ingests each run into scientific memory; see [automatic research-memory integration](docs/RESEARCH_ORCHESTRATOR.md) for local JSON persistence. The new [persistent research store and evidence provenance ledger](docs/RESEARCH_STORE.md) adds atomic local JSON snapshots and append-only integrity-review events; reviewer/source authenticity and scientific acceptance remain outside its claims.
+
+## Scientific evidence snapshot and verification
+
+The [evidence snapshot and verification engine](docs/EVIDENCE_VERIFICATION_ENGINE.md) records caller-supplied source bytes as bounded, versioned snapshots, computes SHA-256 fingerprints, compares versions, and preserves human relevance/limitation assessments and conflicting evidence references. It performs no network or filesystem retrieval. Byte integrity and reviewer-entered relevance do not establish source authenticity or scientific truth; assessments remain epistemically unverified.
+
+## Persistent evidence registry and research lineage
+
+The [persistent evidence registry](docs/PERSISTENT_EVIDENCE_REGISTRY.md) stores caller-supplied source bytes as versioned snapshots in the local research store, fingerprints and compares versions, and records reviewer-supplied relevance/limitations/conflicts. Evidence-version graph nodes can be linked to existing hypothesis, finding, counterclaim, or research-question nodes, preserving traceability. It performs no source retrieval, does not authenticate reviewers or publishers, and never promotes claims; evidence remains epistemically unassessed until a separate governance process.
+
+## Evidence-to-claim verification pipeline
+
+The [evidence-to-claim review pipeline](docs/EVIDENCE_CLAIM_PIPELINE.md) resolves candidate hypothesis, finding and counterclaim evidence references against stored evidence versions, checks research-graph lineage, and assembles a deterministic review package with source fingerprints, event references, missing references, reviewer assessments and conflicts. Statuses organize human review only; the pipeline does not assess truth or sufficiency, mutate claim state, or request TECT-X transitions. Run focused tests with `python -m unittest discover -s tests -p "test_evidence_claim_pipeline.py" -v`.
+
+## Human-controlled TECT-X governance workflow
+
+The [human governance workflow](docs/GOVERNANCE_WORKFLOW.md) validates evidence-review package integrity, evaluates requested claim transitions through the TECT-X policy gate, checks reviewer IDs against a configured allowlist, and appends approved or denied decisions to the hash-linked ledger. The allowlist is not identity authentication, and even `AUTHORIZED_FOR_EXTERNAL_APPLY` does not apply a transition. A separate authenticated governance service must enforce identity and perform any state mutation. Run focused tests with `python -m unittest discover -s tests -p "test_governance_workflow.py" -v`.

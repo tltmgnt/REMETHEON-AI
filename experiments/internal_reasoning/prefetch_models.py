@@ -12,8 +12,13 @@ FILES = ['config.json', 'generation_config.json', 'tokenizer.json',
 def load(model):
     for attempt in range(5):
         try:
-            snapshot_download(repo_id=model, allow_patterns=FILES,
-                              local_files_only=(attempt == 0), max_workers=2)
+            snapshot_download(
+                repo_id=model,
+                allow_patterns=FILES,
+                local_files_only=(attempt == 0),
+                force_download=(attempt > 0),
+                max_workers=2,
+            )
             AutoTokenizer.from_pretrained(model, local_files_only=True)
             AutoModelForCausalLM.from_pretrained(model, local_files_only=True)
             print(f'Model cache validated: {model}', flush=True)

@@ -1,0 +1,74 @@
+{
+  "schema": "remetheon.tga-agentic/1",
+  "observed": {
+    "nodes": [
+      "A",
+      "B"
+    ],
+    "edges": [
+      [
+        "A",
+        "B"
+      ]
+    ],
+    "transitions": [
+      "steady"
+    ],
+    "constraints": [
+      "mass_balance"
+    ],
+    "evidence_requirements": [
+      "measurement_1"
+    ]
+  },
+  "target": {
+    "nodes": [
+      "A",
+      "B",
+      "C"
+    ],
+    "edges": [
+      [
+        "A",
+        "B"
+      ],
+      [
+        "B",
+        "C"
+      ]
+    ],
+    "transitions": [
+      "steady",
+      "phase_change"
+    ],
+    "constraints": [
+      "mass_balance",
+      "energy_balance"
+    ],
+    "evidence_requirements": [
+      "measurement_1",
+      "replication"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "ideal_mix",
+      "validated": false
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-1",
+      "source": "synthetic-fixture"
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-1",
+      "state": "PROPOSED",
+      "evidence_refs": [
+        "ev-1"
+      ]
+    }
+  ]
+}
