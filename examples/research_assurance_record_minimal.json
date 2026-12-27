@@ -1,0 +1,33 @@
+{
+  "schema_version": "remetheon.research-assurance-record/1",
+  "record_id": "example-p-vs-np-claim-0001",
+  "created_at": "2026-12-26T00:00:00Z",
+  "claim": {
+    "claim_id": "P-NP-CANDIDATE-0001",
+    "claim_type": "conjecture",
+    "statement": "Example placeholder: a proposed statement concerning P versus NP.",
+    "formal_statement": null,
+    "lifecycle_state": "PROPOSED"
+  },
+  "scope": {
+    "domain": "Complexity-theoretic statement; exact formal definitions must be supplied before verification.",
+    "assumptions": [
+      "Standard definitions of P and NP are to be pinned in a future formalization artifact."
+    ],
+    "quantifiers": "Not yet formalized.",
+    "exclusions": [
+      "This record is not a proof or a solution to P versus NP."
+    ],
+    "definitions": []
+  },
+  "artifacts": [],
+  "verification": [],
+  "failures": [],
+  "governance": {
+    "decision": "HOLD",
+    "policy_version": "tect-x/1",
+    "review_refs": [],
+    "transition_authorized": false,
+    "external_decision_ref": null
+  }
+}

@@ -1,0 +1,481 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remetheon.ai/schemas/research-assurance-record.schema.json",
+  "title": "REMETHEON Research Assurance Record",
+  "description": "Strict interchange envelope for claims, evidence, experiments, formal checks, reproduction and governance. Structural validation does not establish truth or proof validity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "created_at",
+    "claim",
+    "scope",
+    "artifacts",
+    "verification",
+    "failures",
+    "governance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "remetheon.research-assurance-record/1"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "claim_type",
+        "statement",
+        "lifecycle_state"
+      ],
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "claim_type": {
+          "enum": [
+            "theorem",
+            "conjecture",
+            "empirical",
+            "computational",
+            "explanatory",
+            "design"
+          ]
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "formal_statement": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 50000
+        },
+        "lifecycle_state": {
+          "enum": [
+            "PROPOSED",
+            "FORMALIZED",
+            "UNDER_TEST",
+            "EVIDENCE_PENDING",
+            "SUPPORTED",
+            "INDEPENDENTLY_REPRODUCED",
+            "FORMALLY_VERIFIED",
+            "REJECTED",
+            "FALSIFIED",
+            "INCONCLUSIVE",
+            "WITHDRAWN"
+          ]
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain",
+        "assumptions",
+        "quantifiers",
+        "exclusions"
+      ],
+      "properties": {
+        "domain": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 1000
+        },
+        "quantifiers": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 1000
+        },
+        "definitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "symbol",
+              "definition"
+            ],
+            "properties": {
+              "symbol": {
+                "type": "string",
+                "minLength": 1
+              },
+              "definition": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "maxItems": 1000
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact_id",
+          "kind",
+          "sha256",
+          "media_type",
+          "verification_status",
+          "producer"
+        ],
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "enum": [
+              "source_snapshot",
+              "formal_statement",
+              "proof_term",
+              "proof_certificate",
+              "experiment_input",
+              "experiment_output",
+              "counterexample",
+              "computation_report",
+              "lean_build_log",
+              "translation_review",
+              "audit_report",
+              "reproduction_report",
+              "benchmark_report",
+              "failure_record",
+              "other"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "media_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "locator": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          },
+          "verification_status": {
+            "enum": [
+              "UNVERIFIED",
+              "STRUCTURE_VALIDATED",
+              "COMPUTATION_CHECKED",
+              "FORMALLY_VERIFIED",
+              "INDEPENDENTLY_REPRODUCED",
+              "REJECTED",
+              "INCONCLUSIVE"
+            ]
+          },
+          "producer": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "id"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "agent",
+                  "human",
+                  "tool",
+                  "service"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200
+              }
+            }
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true,
+            "maxItems": 1000
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "verification": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "check_id",
+          "check_type",
+          "tool",
+          "tool_version",
+          "scope",
+          "result",
+          "input_artifacts",
+          "output_artifacts"
+        ],
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "check_type": {
+            "enum": [
+              "schema",
+              "hash_integrity",
+              "computation",
+              "formal_kernel",
+              "semantic_translation",
+              "adversarial",
+              "reproduction",
+              "benchmark",
+              "security",
+              "human_review"
+            ]
+          },
+          "tool": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "tool_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "environment_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^([a-f0-9]{64})?$"
+          },
+          "command": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 10000
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "result": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "INCONCLUSIVE",
+              "NOT_RUN",
+              "NOT_APPLICABLE"
+            ]
+          },
+          "input_artifacts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "output_artifacts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "exit_code": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "resource_limits": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "number",
+                "string",
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "failures": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "failure_id",
+          "class",
+          "attempted_route",
+          "scope_ruled_out",
+          "reproducible",
+          "next_action"
+        ],
+        "properties": {
+          "failure_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "class": {
+            "enum": [
+              "counterexample",
+              "invalid_inference",
+              "missing_premise",
+              "timeout",
+              "resource_exhaustion",
+              "unsupported_tool",
+              "incomplete_evidence",
+              "inconclusive",
+              "other"
+            ]
+          },
+          "attempted_route": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "scope_ruled_out": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "reproducible": {
+            "type": "boolean"
+          },
+          "artifact_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "next_action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "regression_test_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "policy_version",
+        "review_refs",
+        "transition_authorized"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "HOLD",
+            "ELIGIBLE_FOR_REVIEW",
+            "APPROVED",
+            "REJECTED",
+            "WITHDRAWN"
+          ]
+        },
+        "policy_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "review_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "transition_authorized": {
+          "const": false
+        },
+        "external_decision_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        }
+      }
+    }
+  }
+}
