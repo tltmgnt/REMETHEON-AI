@@ -41,6 +41,12 @@ def _string_list(value: Any, name: str, *, max_items: int = 1000) -> list[str]:
     return [_string(item, f"{name}[]", max_length=20000) for item in value]
 
 
+def _enum(value: Any, allowed: set[str], name: str) -> str:
+    if not isinstance(value, str) or value not in allowed:
+        raise ResearchAssuranceError(f"{name} has an unsupported value")
+    return value
+
+
 def _timestamp(value: Any, name: str) -> str:
     raw = _string(value, name, max_length=100)
     try:
@@ -77,7 +83,7 @@ def validate_record(value: Mapping[str, Any]) -> dict[str, Any]:
         "schema_version", "record_id", "created_at", "claim", "scope",
         "artifacts", "verification", "failures", "governance",
     })
-    if top["schema_version"] != SCHEMA_VERSION:
+    if not isinstance(top["schema_version"], str) or top["schema_version"] != SCHEMA_VERSION:
         raise ResearchAssuranceError("unsupported schema_version")
     _string(top["record_id"], "record_id", max_length=200)
     _timestamp(top["created_at"], "created_at")
@@ -87,13 +93,11 @@ def validate_record(value: Mapping[str, Any]) -> dict[str, Any]:
                     {"formal_statement"})
     _string(claim["claim_id"], "claim.claim_id", max_length=200)
     _string(claim["statement"], "claim.statement")
-    if claim["claim_type"] not in {"theorem", "conjecture", "empirical", "computational", "explanatory", "design"}:
-        raise ResearchAssuranceError("unsupported claim_type")
+    _enum(claim["claim_type"], {"theorem", "conjecture", "empirical", "computational", "explanatory", "design"}, "claim_type")
     states = {"PROPOSED", "FORMALIZED", "UNDER_TEST", "EVIDENCE_PENDING", "SUPPORTED",
               "INDEPENDENTLY_REPRODUCED", "FORMALLY_VERIFIED", "REJECTED", "FALSIFIED",
               "INCONCLUSIVE", "WITHDRAWN"}
-    if claim["lifecycle_state"] not in states:
-        raise ResearchAssuranceError("unsupported claim lifecycle_state")
+    _enum(claim["lifecycle_state"], states, "claim.lifecycle_state")
     if "formal_statement" in claim and claim["formal_statement"] is not None:
         _string(claim["formal_statement"], "claim.formal_statement", max_length=50000)
 
@@ -102,7 +106,10 @@ def validate_record(value: Mapping[str, Any]) -> dict[str, Any]:
     _string(scope["quantifiers"], "scope.quantifiers", max_length=10000, allow_empty=True)
     _string_list(scope["assumptions"], "scope.assumptions")
     _string_list(scope["exclusions"], "scope.exclusions")
-    for definition in scope.get("definitions", []):
+    definitions = scope.get("definitions", [])
+    if not isinstance(definitions, list) or len(definitions) > 1000:
+        raise ResearchAssuranceError("scope.definitions must be a bounded array")
+    for definition in definitions:
         item = _object(definition, "scope.definition", {"symbol", "definition"})
         _string(item["symbol"], "definition.symbol", max_length=500)
         _string(item["definition"], "definition.definition", max_length=10000)
@@ -126,18 +133,15 @@ def validate_record(value: Mapping[str, Any]) -> dict[str, Any]:
             raise ResearchAssuranceError("artifact_id values must be unique")
         artifact_ids.add(aid)
         artifact_by_id[aid] = art
-        if art["kind"] not in artifact_kinds:
-            raise ResearchAssuranceError("unsupported artifact kind")
+        _enum(art["kind"], artifact_kinds, "artifact.kind")
         if not isinstance(art["sha256"], str) or not _HEX_256.fullmatch(art["sha256"]):
             raise ResearchAssuranceError("artifact sha256 must be lowercase SHA-256 hex")
         _string(art["media_type"], "artifact.media_type", max_length=200)
-        if art["verification_status"] not in artifact_statuses:
-            raise ResearchAssuranceError("unsupported artifact verification_status")
+        _enum(art["verification_status"], artifact_statuses, "artifact.verification_status")
         if art.get("locator") is not None:
             _string(art["locator"], "artifact.locator", max_length=4000)
         producer = _object(art["producer"], "artifact.producer", {"kind", "id"}, {"version"})
-        if producer["kind"] not in {"agent", "human", "tool", "service"}:
-            raise ResearchAssuranceError("unsupported artifact producer kind")
+        _enum(producer["kind"], {"agent", "human", "tool", "service"}, "artifact.producer.kind")
         _string(producer["id"], "artifact.producer.id", max_length=200)
         if producer.get("version") is not None:
             _string(producer["version"], "artifact.producer.version", max_length=200)
@@ -165,12 +169,10 @@ def validate_record(value: Mapping[str, Any]) -> dict[str, Any]:
                          "input_artifacts", "output_artifacts"},
                         {"environment_digest", "command", "exit_code", "resource_limits"})
         _string(check["check_id"], "verification.check_id", max_length=200)
-        if check["check_type"] not in check_types:
-            raise ResearchAssuranceError("unsupported verification check_type")
+        _enum(check["check_type"], check_types, "verification.check_type")
         for field in ("tool", "tool_version", "scope"):
             _string(check[field], f"verification.{field}", max_length=10000)
-        if check["result"] not in {"PASS", "FAIL", "INCONCLUSIVE", "NOT_RUN", "NOT_APPLICABLE"}:
-            raise ResearchAssuranceError("unsupported verification result")
+        _enum(check["result"], {"PASS", "FAIL", "INCONCLUSIVE", "NOT_RUN", "NOT_APPLICABLE"}, "verification.result")
         for field in ("input_artifacts", "output_artifacts"):
             refs = _string_list(check[field], f"verification.{field}")
             if any(ref not in artifact_ids for ref in refs):
@@ -181,8 +183,12 @@ def validate_record(value: Mapping[str, Any]) -> dict[str, Any]:
             _string(check["command"], "verification.command", max_length=10000, allow_empty=True)
         if check.get("exit_code") is not None and (isinstance(check["exit_code"], bool) or not isinstance(check["exit_code"], int)):
             raise ResearchAssuranceError("verification.exit_code must be an integer or null")
-        if "resource_limits" in check and not isinstance(check["resource_limits"], Mapping):
-            raise ResearchAssuranceError("verification.resource_limits must be an object")
+        if "resource_limits" in check:
+            if not isinstance(check["resource_limits"], Mapping):
+                raise ResearchAssuranceError("verification.resource_limits must be an object")
+            if any(not (item is None or isinstance(item, (str, int, float, bool)))
+                   for item in check["resource_limits"].values()):
+                raise ResearchAssuranceError("resource limit values must be JSON scalars")
         checks.append(check)
 
     if not isinstance(top["failures"], list) or len(top["failures"]) > 10000:
@@ -194,8 +200,7 @@ def validate_record(value: Mapping[str, Any]) -> dict[str, Any]:
                           {"failure_id", "class", "attempted_route", "scope_ruled_out", "reproducible", "next_action"},
                           {"artifact_refs", "regression_test_ref"})
         _string(failure["failure_id"], "failure.failure_id", max_length=200)
-        if failure["class"] not in failure_classes:
-            raise ResearchAssuranceError("unsupported failure class")
+        _enum(failure["class"], failure_classes, "failure.class")
         for field in ("attempted_route", "scope_ruled_out", "next_action"):
             _string(failure[field], f"failure.{field}", max_length=10000)
         if not isinstance(failure["reproducible"], bool):
@@ -209,8 +214,7 @@ def validate_record(value: Mapping[str, Any]) -> dict[str, Any]:
     governance = _object(top["governance"], "governance",
                          {"decision", "policy_version", "review_refs", "transition_authorized"},
                          {"external_decision_ref"})
-    if governance["decision"] not in {"HOLD", "ELIGIBLE_FOR_REVIEW", "APPROVED", "REJECTED", "WITHDRAWN"}:
-        raise ResearchAssuranceError("unsupported governance decision")
+    _enum(governance["decision"], {"HOLD", "ELIGIBLE_FOR_REVIEW", "APPROVED", "REJECTED", "WITHDRAWN"}, "governance.decision")
     _string(governance["policy_version"], "governance.policy_version", max_length=200)
     _string_list(governance["review_refs"], "governance.review_refs")
     if governance["transition_authorized"] is not False:
