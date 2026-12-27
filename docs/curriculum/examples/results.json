@@ -1,0 +1,18 @@
+{
+  "benchmark_id": "curriculum-smoke-v1",
+  "system": "illustrative-fixture-not-agent",
+  "runs": [
+    {
+      "task_id": "finite-invariant-01",
+      "outcome": "verified"
+    },
+    {
+      "task_id": "false-generalization-02",
+      "outcome": "refuted"
+    },
+    {
+      "task_id": "formal-lemma-03",
+      "outcome": "timeout"
+    }
+  ]
+}
