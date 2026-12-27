@@ -168,6 +168,11 @@ See [contribution guidelines](CONTRIBUTING.md), [publication readiness](docs/PUB
 The bounded finite XOR research engine is available through `python -m remetheonx.autonomy`; its results apply only to the registered finite systems and do not establish global novelty or proof of open problems.
 
 
+## ResearchOS 10/10 assurance standard
+
+The [ResearchOS assurance acceptance standard](docs/RESEARCHOS_10_OF_10_ACCEPTANCE.md) defines the shared claim/evidence contract, verification boundaries, failure-directed learning, independent reproduction requirements and release gates. The versioned [Research Assurance Record schema](schemas/research-assurance-record.schema.json), [minimal HOLD example](examples/research_assurance_record_minimal.json), and strict validator in `remetheon.research.assurance_record` provide the first executable increment. Structural validation does not establish truth, proof validity, provenance authenticity or release readiness. Run focused tests with `python -m unittest discover -s tests -p "test_assurance_record.py" -v`.
+
+
 ## TGA-Ω agentic gap, limitation and non-claim pipeline
 
 A deterministic, rules-based multi-agent foundation now provides system representation, five-class gap detection, limitation detection, evidence-reference traceability, non-claim enforcement, red-team challenges and structural verification. It is a bounded research workflow—not an LLM agent runtime, autonomous scientific solver, evidence-quality validator or release authority.
