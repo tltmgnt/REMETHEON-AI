@@ -160,6 +160,7 @@ def validate_record(value: Mapping[str, Any]) -> dict[str, Any]:
     if not isinstance(top["verification"], list) or len(top["verification"]) > 10000:
         raise ResearchAssuranceError("verification must be a bounded array")
     checks: list[Mapping[str, Any]] = []
+    check_ids: set[str] = set()
     check_types = {"schema", "hash_integrity", "computation", "formal_kernel",
                    "semantic_translation", "adversarial", "reproduction", "benchmark",
                    "security", "human_review"}
@@ -168,7 +169,10 @@ def validate_record(value: Mapping[str, Any]) -> dict[str, Any]:
                         {"check_id", "check_type", "tool", "tool_version", "scope", "result",
                          "input_artifacts", "output_artifacts"},
                         {"environment_digest", "command", "exit_code", "resource_limits"})
-        _string(check["check_id"], "verification.check_id", max_length=200)
+        check_id = _string(check["check_id"], "verification.check_id", max_length=200)
+        if check_id in check_ids:
+            raise ResearchAssuranceError("verification check_id values must be unique")
+        check_ids.add(check_id)
         _enum(check["check_type"], check_types, "verification.check_type")
         for field in ("tool", "tool_version", "scope"):
             _string(check[field], f"verification.{field}", max_length=10000)
@@ -193,13 +197,17 @@ def validate_record(value: Mapping[str, Any]) -> dict[str, Any]:
 
     if not isinstance(top["failures"], list) or len(top["failures"]) > 10000:
         raise ResearchAssuranceError("failures must be a bounded array")
+    failure_ids: set[str] = set()
     failure_classes = {"counterexample", "invalid_inference", "missing_premise", "timeout",
                        "resource_exhaustion", "unsupported_tool", "incomplete_evidence", "inconclusive", "other"}
     for raw in top["failures"]:
         failure = _object(raw, "failure",
                           {"failure_id", "class", "attempted_route", "scope_ruled_out", "reproducible", "next_action"},
                           {"artifact_refs", "regression_test_ref"})
-        _string(failure["failure_id"], "failure.failure_id", max_length=200)
+        failure_id = _string(failure["failure_id"], "failure.failure_id", max_length=200)
+        if failure_id in failure_ids:
+            raise ResearchAssuranceError("failure_id values must be unique")
+        failure_ids.add(failure_id)
         _enum(failure["class"], failure_classes, "failure.class")
         for field in ("attempted_route", "scope_ruled_out", "next_action"):
             _string(failure[field], f"failure.{field}", max_length=10000)
@@ -226,18 +234,22 @@ def validate_record(value: Mapping[str, Any]) -> dict[str, Any]:
     # consistency check, not independent execution of Lean or a reproduction.
     if claim["lifecycle_state"] == "FORMALLY_VERIFIED":
         formal_checks = [c for c in checks if c["check_type"] == "formal_kernel" and c["result"] == "PASS"]
-        formal_artifacts = [a for a in artifact_by_id.values()
+        formal_artifacts = [aid for aid, a in artifact_by_id.items()
                             if a["kind"] in {"proof_term", "proof_certificate"}
                             and a["verification_status"] == "FORMALLY_VERIFIED"]
         if not formal_checks or not formal_artifacts:
             raise ResearchAssuranceError("FORMALLY_VERIFIED requires a passing formal-kernel check and verified proof artifact")
+        if not any(set(c["output_artifacts"]) & set(formal_artifacts) for c in formal_checks):
+            raise ResearchAssuranceError("formal-kernel check must reference a verified proof artifact")
     if claim["lifecycle_state"] == "INDEPENDENTLY_REPRODUCED":
         repro_checks = [c for c in checks if c["check_type"] == "reproduction" and c["result"] == "PASS"]
-        repro_artifacts = [a for a in artifact_by_id.values()
+        repro_artifacts = [aid for aid, a in artifact_by_id.items()
                            if a["kind"] == "reproduction_report"
                            and a["verification_status"] == "INDEPENDENTLY_REPRODUCED"]
         if not repro_checks or not repro_artifacts:
             raise ResearchAssuranceError("INDEPENDENTLY_REPRODUCED requires a passing reproduction check and report artifact")
+        if not any(set(c["output_artifacts"]) & set(repro_artifacts) for c in repro_checks):
+            raise ResearchAssuranceError("reproduction check must reference an independently reproduced report artifact")
 
     clean = json.loads(canonical_json(dict(top)))
     if len(canonical_json(clean)) > MAX_RECORD_BYTES:
