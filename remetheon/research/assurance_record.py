@@ -181,8 +181,10 @@ def validate_record(value: Mapping[str, Any]) -> dict[str, Any]:
             refs = _string_list(check[field], f"verification.{field}")
             if any(ref not in artifact_ids for ref in refs):
                 raise ResearchAssuranceError(f"verification.{field} contains an unresolved artifact")
-        if check.get("environment_digest") is not None and not _HEX_256.fullmatch(check["environment_digest"]):
-            raise ResearchAssuranceError("environment_digest must be SHA-256 hex or null")
+        if check.get("environment_digest") is not None:
+            digest = check["environment_digest"]
+            if not isinstance(digest, str) or not _HEX_256.fullmatch(digest):
+                raise ResearchAssuranceError("environment_digest must be SHA-256 hex or null")
         if check.get("command") is not None:
             _string(check["command"], "verification.command", max_length=10000, allow_empty=True)
         if check.get("exit_code") is not None and (isinstance(check["exit_code"], bool) or not isinstance(check["exit_code"], int)):
