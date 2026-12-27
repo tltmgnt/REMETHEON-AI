@@ -133,7 +133,15 @@ A failed or unavailable gate yields `HOLD`, not a weighted pass. A release canno
 
 ## Immediate implementation sequence
 
-1. Adopt the shared record schema and add strict validators plus positive/negative fixtures.
+The first increment is now present on the follow-on branch: the versioned JSON Schema, minimal HOLD example, stdlib validator, canonical record fingerprint and focused positive/negative unit tests. Run the focused suite with:
+
+```sh
+python -m unittest discover -s tests -p "test_assurance_record.py" -v
+```
+
+The sequence below remains the path to full integration and release readiness:
+
+1. Wire the shared record schema and validator into the TOPOS, TGA-Ω and evidence-registry adapters.
 2. Add a single adapter that imports TOPOS, TGA-Ω, evidence registry, computation and Lean artifacts without changing their verification status.
 3. Make canonical serialization and event hashing deterministic and versioned; test tampering, replay, duplicate ingestion and concurrency conflicts.
 4. Implement Rust verification services and a Lean certificate/proposition bridge with explicit semantic mapping.
