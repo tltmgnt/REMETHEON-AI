@@ -1,5 +1,90 @@
 [
-  {"value":{"a":1,"b":true,"c":null,"nested":[-2,0,7],"text":"café/λ"},"sha256":"575908bc7ec49fadcdafdc3697b2bbda8c8525af2e9c8224e0c5d2d13a429354"},
-  {"value":{"z":"quote \" and slash \\","é":"雪","alpha":{"k":1.25,"flag":false}},"sha256":"7f1b947c8fa26522b591e241c015a8879a5fe72968933a5a9cf2cb7df4a101f8"},
-  {"value":[{"x":0},{"x":-9},{"x":18446744073709551615}],"sha256":"18b76230ce5688c5a14a1a7801f7cc425dd6e695d59edc82098a887a61611f5a"}
+  {
+    "value": {
+      "a": 1,
+      "b": true,
+      "c": null,
+      "nested": [
+        -2,
+        0,
+        7
+      ],
+      "text": "café/λ"
+    },
+    "sha256": "575908bc7ec49fadcdafdc3697b2bbda8c8525af2e9c8224e0c5d2d13a429354"
+  },
+  {
+    "value": {
+      "z": "quote \" and slash \\",
+      "é": "雪",
+      "alpha": {
+        "k": 1.25,
+        "flag": false
+      }
+    },
+    "sha256": "7f1b947c8fa26522b591e241c015a8879a5fe72968933a5a9cf2cb7df4a101f8"
+  },
+  {
+    "value": [
+      {
+        "x": 0
+      },
+      {
+        "x": -9
+      },
+      {
+        "x": 18446744073709552000
+      }
+    ],
+    "sha256": "18b76230ce5688c5a14a1a7801f7cc425dd6e695d59edc82098a887a61611f5a"
+  },
+  {
+    "value": {},
+    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  {
+    "value": [],
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "value": {
+      "control": "line\n tab\t carriage\r backspace\b formfeed\f",
+      "quote": "\"",
+      "slash": "/",
+      "backslash": "\\"
+    },
+    "sha256": "fe151a64288cc998b2b587f0ead5076af0daccb9a08520db8f351999a3ecb9f2"
+  },
+  {
+    "value": {
+      "z": {
+        "β": [
+          true,
+          false,
+          null,
+          {
+            "é": "雪 🌙"
+          }
+        ]
+      },
+      "a": [
+        {
+          "nested": {
+            "key": "value"
+          }
+        }
+      ]
+    },
+    "sha256": "8860af76ac55737a8f6b78618e3571e3034e879db2002cf1522a8feee5ecbea3"
+  },
+  {
+    "value": {
+      "boundary": [
+        -9223372036854776000,
+        9223372036854776000,
+        18446744073709552000
+      ]
+    },
+    "sha256": "d9f6a1468ab1aa588d6162a9de11007b597ac841e1e213760c1cb774b24ffb28"
+  }
 ]

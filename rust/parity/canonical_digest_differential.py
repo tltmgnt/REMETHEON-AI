@@ -32,4 +32,11 @@ for i, vector in enumerate(vectors):
         raise SystemExit(f"Rust digest mismatch for vector {i}: "
                          f"exit={proc.returncode}, stdout={proc.stdout.strip()!r}, "
                          f"stderr={proc.stderr.strip()!r}")
-print(f"Cross-language canonical digest vectors matched: {len(vectors)}")
+invalid_inputs = ["NaN", "Infinity", "-Infinity", '{"x":NaN}', "not-json"]
+for raw in invalid_inputs:
+    proc = subprocess.run([str(binary), "digest", raw], text=True,
+                          capture_output=True, check=False)
+    if proc.returncode == 0:
+        raise SystemExit(f"Rust accepted invalid JSON digest input: {raw!r}")
+
+print(f"Cross-language canonical digest vectors matched: {len(vectors)}; invalid inputs rejected: {len(invalid_inputs)}")
